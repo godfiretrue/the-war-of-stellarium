@@ -1,0 +1,42 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (ANGLE 2.1.1 git hash: aaebda1c5a40) - Compatibility - Using Device: Google Inc. (Intel) - ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2135)
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+[worldgen] seed 1642920817 ready in 2566 ms (attempt 1)
+[turn] turn 1 ÔÇö Player planning
+[map] seed 1642920817: 84 provinces, 178 edges, 42 rivers
+[map] Humans owns 27 provinces with 7 troops
+[map] Elves owns 23 provinces with 7 troops
+[map] selected Aldermere | Capital Port | Humans | Coast | 5 troops [5 Swordsmen] | capital=true | neighbours: Pineholt (Humans), Ashwold (Humans), Ravenwood (Humans), Frostglade (Humans), Emberweald (Humans)
+[graphics] adapter: ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2135)
+[graphics] detected preset: 2
+[graphics] preset 0 OK
+[graphics] preset 1 OK
+[graphics] preset 2 OK
+[graphics] preset 0 OK
+Godot_v4.7.2-stable_win64_console.exe : WARNING: Loc: missing key 'recruit_page' for language 'en'
+At line:5 char:1
++ & $bin --path . --resolution 800x450 --script res://scripts/tools/gra ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Loc: m...r language 'en':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] t (res://scripts/core/loc.gd:447)
+       [1] _refresh_buttons (res://scripts/ui/hud.gd:611)
+       [2] _refresh (res://scripts/ui/hud.gd:312)
+       [3] _retranslate (res://scripts/ui/hud.gd:752)
+       [4] set_language (res://scripts/core/settings.gd:80)
+       [5] _check_panel (res://scripts/tools/graphics_check.gd:130)
+WARNING: Loc: missing key 'tip_recruit_page' for language 'en'
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] t (res://scripts/core/loc.gd:447)
+       [1] _refresh_buttons (res://scripts/ui/hud.gd:612)
+       [2] _refresh (res://scripts/ui/hud.gd:312)
+       [3] _retranslate (res://scripts/ui/hud.gd:752)
+       [4] set_language (res://scripts/core/settings.gd:80)
+       [5] _check_panel (res://scripts/tools/graphics_check.gd:130)
+[graphics] panel OK: 3 presets, retranslate and reentrancy clean
+[graphics] OK: presets rebuild cleanly, restored preset 2

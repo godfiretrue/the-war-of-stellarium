@@ -1,0 +1,51 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+[sim] 20 games at 2.0x, seeds 41000..41019, max 800 turns
+[worldgen] seed 41000 ready in 2174 ms (attempt 1)
+[sim] seed 41000: Humans in 38 turns, 2217 ms, end=domination
+[worldgen] seed 41001 ready in 2456 ms (attempt 1)
+[sim] seed 41001: Elves in 47 turns, 3844 ms, end=domination
+[worldgen] seed 41002 ready in 2136 ms (attempt 1)
+[sim] seed 41002: Humans in 22 turns, 1834 ms, end=domination
+[worldgen] seed 41003 ready in 2304 ms (attempt 1)
+[sim] seed 41003: Humans in 57 turns, 2545 ms, end=domination
+[worldgen] seed 41004 ready in 2297 ms (attempt 1)
+[sim] seed 41004: Elves in 157 turns, 11798 ms, end=stalemate
+[worldgen] seed 41005 ready in 2344 ms (attempt 1)
+[sim] seed 41005: Humans in 157 turns, 5323 ms, end=stalemate
+[worldgen] seed 41006 ready in 2147 ms (attempt 1)
+[sim] seed 41006: Elves in 28 turns, 2310 ms, end=domination
+[worldgen] seed 41007 ready in 2264 ms (attempt 1)
+[sim] seed 41007: Elves in 30 turns, 2183 ms, end=domination
+[worldgen] seed 41008 ready in 2081 ms (attempt 1)
+[sim] seed 41008: Humans in 203 turns, 6912 ms, end=stalemate
+[worldgen] seed 41009 ready in 2118 ms (attempt 1)
+[sim] seed 41009: Elves in 156 turns, 5560 ms, end=stalemate
+[worldgen] seed 41010 ready in 2205 ms (attempt 1)
+[sim] seed 41010: Elves in 158 turns, 14881 ms, end=stalemate
+[worldgen] seed 41011 ready in 2285 ms (attempt 1)
+[sim] seed 41011: Elves in 158 turns, 5306 ms, end=stalemate
+[worldgen] seed 41012 ready in 2050 ms (attempt 1)
+[sim] seed 41012: Humans in 42 turns, 2512 ms, end=domination
+[worldgen] seed 41013 ready in 2326 ms (attempt 1)
+[sim] seed 41013: Elves in 16 turns, 1334 ms, end=domination
+[worldgen] seed 41014 ready in 2062 ms (attempt 1)
+[sim] seed 41014: Elves in 28 turns, 1676 ms, end=domination
+[worldgen] seed 41015 ready in 2212 ms (attempt 1)
+[sim] seed 41015: Elves in 157 turns, 4830 ms, end=stalemate
+[worldgen] seed 41016 ready in 2271 ms (attempt 1)
+[sim] seed 41016: Humans in 23 turns, 1479 ms, end=domination
+[worldgen] seed 41017 ready in 2233 ms (attempt 1)
+[sim] seed 41017: Elves in 27 turns, 1722 ms, end=domination
+[worldgen] seed 41018 ready in 2044 ms (attempt 1)
+[sim] seed 41018: Humans in 157 turns, 8453 ms, end=stalemate
+[worldgen] seed 41019 ready in 2159 ms (attempt 1)
+[sim] seed 41019: Humans in 84 turns, 3817 ms, end=domination
+
+[sim] results over 20 games
+[sim] Humans: 9 wins (45%)
+[sim] Elves: 11 wins (55%)
+[sim] Neutral: 0 wins (0%)
+[sim] finished 20, unfinished 0, average 87.3 turns
+[sim] queue failures: 0

@@ -102,6 +102,7 @@ func _run_game(seed_value: int) -> void:
 		_errors.append("seed %d: game did not start in player planning" % seed_value)
 		return
 
+	var started := Time.get_ticks_msec()
 	var guard := 0
 	while not turn_manager.game_over and guard < MAX_TURNS:
 		guard += 1
@@ -126,12 +127,31 @@ func _run_game(seed_value: int) -> void:
 		_unfinished += 1
 
 	_wins[winner] = int(_wins[winner]) + 1
-	print("[sim] seed %d: %s in %d turns%s" % [
+	var elapsed := Time.get_ticks_msec() - started
+	print("[sim] seed %d: %s in %d turns, %d ms, end=%s%s" % [
 		seed_value,
 		Balance.faction_name(winner),
 		turn_manager.turn_number,
+		elapsed,
+		_end_reason(),
 		"" if turn_manager.game_over else " (unfinished)",
 	])
+
+
+## Mirrors TurnManager._check_game_over() so the log states why each war ended.
+func _end_reason() -> String:
+	if not turn_manager.game_over:
+		return "turn limit"
+	if game.map_state.is_eliminated(Balance.Faction.HUMANS) \
+			or game.map_state.is_eliminated(Balance.Faction.ELVES):
+		return "elimination"
+	if game.map_state.winning_faction() != Balance.Faction.NEUTRAL:
+		return "total control"
+	if game.domination_winner() != Balance.Faction.NEUTRAL:
+		return "domination"
+	if game.stalemate_winner() != Balance.Faction.NEUTRAL:
+		return "stalemate"
+	return "unknown"
 
 
 func _winner() -> int:
