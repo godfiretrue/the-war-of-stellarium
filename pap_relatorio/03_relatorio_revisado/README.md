@@ -18,14 +18,17 @@ Owner: **máquina A**. Não editar `pap_relatorio/02_evidencias/` (máquina B) n
 | `03_bibliografia.md` | Folha seguinte à Conclusão |
 | `04_anexos_e_indice.md` | Estrutura dos anexos e do Índice Geral corrigido |
 | `05_guião_playtest.md` | Anexo com guião de playtest humano (execução reservada ao autor) |
+| `06_checklist_fase4.md` | Verificação final comentário a comentário; não vai para o relatório |
 
 ## Estado
 
 - Conclusão: redigida.
 - Correções estruturais: redigidas, com dois pontos reservados ao autor (datas/ano letivo e validação dos desvios do anteprojeto).
 - Bibliografia: redigida em NP 405, com dados a confirmar para Kojima e Azevedo.
-- Anexos: propostos; o Anexo D depende das capturas da Fase 2.
+- Anexos: propostos; o Anexo D já usa as quatro capturas recebidas da Fase 2.
+- Limitação conhecida: o bug de defesa em `_resolve_destination()` foi mantido e documentado na Conclusão, na Secção 12 e no Anexo B, por decisão do autor. Não mexer em `scripts/core/`.
 - Playtest: guião pronto; ainda não executado.
+- Fase 4: checklist comentário a comentário redigida em `06_checklist_fase4.md`.
 
 ## Dependência da Fase 2
 

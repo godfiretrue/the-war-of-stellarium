@@ -49,9 +49,11 @@ Nota: no ambiente de desenvolvimento o executável usado foi `Godot_v4.7.2-stabl
 
 ### Anexo B — Resultados dos testes headless
 
-Inserir as saídas completas dos logs produzidos na Fase 2, em `pap_relatorio/02_evidencias/logs/`. Resultado global: todos os checks terminaram com código de saída 0. `graphics_check.gd` falhou na primeira execução em modo headless porque exige um renderer real; a reexecução sem `--headless` terminou com código 0. `ambush_check.gd` falhou na primeira execução por defeito do teste — as províncias criadas não tinham `is_city = true`, pelo que o resolvedor devolveu o ramo «sem defesa» antes de aplicar o multiplicador; após a correção, terminou com código 0. A regra de emboscada não foi alterada.
+Inserir as saídas completas dos logs produzidos na Fase 2, em `pap_relatorio/02_evidencias/logs/`. Resultado global: **doze checks terminaram com código de saída 0** — geração do mundo, equilíbrio (20 e 60 jogos), previsão de combate, emboscada, doutrina do bot, domínio e saves, arranque Novo Jogo, Continuar, painel de pré-visualização, gráficos e árvore de comportamento. `graphics_check.gd` falhou na primeira execução em modo headless porque exige um renderer real; a reexecução sem `--headless`, com `--resolution 800x450`, terminou com código 0. `ambush_check.gd` falhou na primeira execução por defeito do teste — as províncias criadas não tinham `is_city = true`, pelo que o resolvedor devolveu o ramo «sem defesa» antes de aplicar o multiplicador; após a correção, terminou com código 0. A regra de emboscada não foi alterada. O detalhe, incluindo as duas falhas iniciais já resolvidas, está em `pap_relatorio/02_evidencias/evidencias.md`.
 
-**Tabela B1 — Resultado global dos checks.** Fonte: Autor, a partir dos logs da Fase 2.
+**Limitação conhecida detetada ao validar as capturas.** Em `game_state.gd`, a função `_resolve_destination()` cria uma província temporária para o combate e copia identificador, terreno, dono, guarnição, guarda e emboscada, mas não copia `is_city`, `is_fortress` nem `territory_type`. O resolvedor trata então o destino como ermo e calcula defesa zero. A pré-visualização, que usa a província real, apresenta valores corretos; o cartão de batalha pode mostrar poder 0 contra 0. O comportamento já existia antes da Fase 2 e foi mantido para não alterar as medições após a sua execução. Corrigi-lo implica repetir `balance_sim`, os checks e as capturas com as mesmas sementes.
+
+**Tabela B1 — Resultado global dos doze checks.** Fonte: Autor, a partir dos logs da Fase 2.
 
 ### Anexo C — Tabelas de sementes e equilíbrio
 
@@ -63,16 +65,22 @@ Transcrever a tabela de 20 jogos que já está na Secção 12 do corpo (Fase 3, 
 
 ### Anexo D — Capturas de uma partida real
 
-Anexar 2 a 4 imagens produzidas na Fase 2:
+Anexar as quatro imagens produzidas na Fase 2, todas com 1152×648 px, a partir de uma partida real iniciada pelo menu (semente 24680, dificuldade Normal):
 
-- mapa e HUD com ordens em fila;
-- pré-visualização de batalha;
-- relatório de batalha;
-- ecrã de fim de jogo.
+- `partida_mapa.png` — mapa e HUD no turno 1, com recrutamento e marcha em fila;
+- `previsao_batalha.png` — painel de pré-visualização com poderes, baixas esperadas e intervalo;
+- `relatorio_batalha.png` — cartão de batalhas do turno após uma captura real;
+- `fim_de_jogo.png` — ecrã de derrota após dez turnos resolvidos.
 
-Cada figura com número, título e `Fonte: Autor`. Legenda de exemplo:
+Cada figura com número, título e `Fonte: Autor`:
 
-> **Figura D1 — Mapa de campanha com ordens de marcha em fila.** Fonte: Autor.
+> **Figura D1 — Mapa de campanha com ordens em fila.** Fonte: Autor.
+>
+> **Figura D2 — Pré-visualização de uma batalha.** Fonte: Autor.
+>
+> **Figura D3 — Relatório de batalha do turno.** Fonte: Autor.
+>
+> **Figura D4 — Ecrã de fim de jogo.** Fonte: Autor.
 
 ### Anexo E — Tutoriais de instalação
 
@@ -87,5 +95,5 @@ Ver `05_guião_playtest.md`. O guião ainda não foi executado: quando o for, ju
 ## Avisos antes da entrega
 
 - Os anexos aparecem no índice e são referenciados no corpo; a paginação continua a do texto principal.
-- As capturas do Anexo D dependem da Fase 2. Se ainda não existirem, não inventar legendas.
+- As capturas do Anexo D já existem em `pap_relatorio/02_evidencias/capturas/`; copiá-las para o Word com as legendas acima.
 - Os marcadores `[confirmar]` e `[a indicar]` devem desaparecer do PDF final.

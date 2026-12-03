@@ -149,14 +149,16 @@ Ao converter o cronograma em quadro editável (secção 1), atualizar o índice 
 ## 11. Desenvolvimento (int. 19–26)
 
 - Mover os tutoriais de instalação do Godot, GitHub Desktop e LimboAI (int. 12–18) para o **Anexo E**, liberando cerca de sete páginas.
-- No espaço libertado, inserir uma secção de evidências com: capturas de partida, tabela de sementes, saídas dos scripts headless e a correção do teste de emboscada. O Anexo B contém o detalhe; o corpo fica com o resumo.
+- No espaço libertado, inserir uma secção de evidências com: quatro capturas de uma partida real, tabela de sementes, saídas dos doze scripts headless e a correção do teste de emboscada. O Anexo B contém o detalhe; o corpo fica com o resumo.
 - A Secção 12 (int. 26) passa a ter a redação abaixo.
 
 ### Secção 12 — bloco de substituição
 
 > **12. Verificação e equilíbrio**
 >
-> A verificação foi feita com scripts headless que exercitam o código real do jogo, sem interface gráfica. O `worldgen_sweep.gd` verifica 24 sementes em três escalas e aborta se qualquer invariante falhar: contagem de províncias e cidades, presença das seis âncoras, conectividade do grafo, polígonos não vazios, rios mínimos, pelo menos três províncias por facção e ausência de milícia nos ermos. Os scripts `loader_check.gd` e `loader_continue_check.gd` arrancam o jogo pelo menu principal, cobrindo Novo Jogo e Continuar. Os scripts `predict_check.gd`, `preview_hud_check.gd`, `ambush_check.gd`, `doctrine_check.gd` e `domination_check.gd` cobrem, respetivamente, a previsão de combate, o painel de previsão, as emboscadas, as doutrinas de facção e a vitória por domínio com migração de gravações. As saídas completas estão no Anexo B.
+> A verificação foi feita com doze scripts headless que exercitam o código real do jogo, sem interface gráfica, e complementada por uma partida real iniciada pelo menu principal, da qual foram guardadas quatro capturas (Anexo D). O `worldgen_sweep.gd` verifica 24 sementes em três escalas e aborta se qualquer invariante falhar: contagem de províncias e cidades, presença das seis âncoras, conectividade do grafo, polígonos não vazios, rios mínimos, pelo menos três províncias por facção e ausência de milícia nos ermos. Os scripts `loader_check.gd` e `loader_continue_check.gd` arrancam o jogo pelo menu principal, cobrindo Novo Jogo e Continuar. Os scripts `predict_check.gd`, `preview_hud_check.gd`, `ambush_check.gd`, `doctrine_check.gd` e `domination_check.gd` cobrem, respetivamente, a previsão de combate, o painel de previsão, as emboscadas, as doutrinas de facção e a vitória por domínio com migração de gravações. As saídas completas estão no Anexo B.
+>
+> A validação das ordens concorrentes acontece no momento em que são enfileiradas. `queue_move()` rejeita províncias desconhecidas, origens que não pertencem à facção, destinos não adjacentes, tropas já comprometidas noutra ordem, ataques duplicados a partir da mesma origem e seleções sem tropas. `queue_recruit()` exige uma cidade sob controlo da facção, sem agitação, uma unidade da facção correta e ouro e mão de obra suficientes, que ficam reservados até à resolução. Jogador e adversário chamam exatamente as mesmas funções e recebem o mesmo dicionário de erro quando uma ordem é recusada.
 >
 > O equilíbrio entre fações é medido, não estimado. O simulador `balance_sim.gd` faz o computador jogar contra si próprio em sementes fixas, usando as mesmas funções de decisão e resolução do jogo real, e regista vencedor, duração, condição de fim e falhas de fila. Na amostra de 20 jogos (`41000..41019`) os Humanos ganharam 9 vezes (45%) e os Elfos 11 (55%); todos os jogos terminaram, a média foi de 87,3 resoluções e não houve falhas de fila. A condição de fim e a duração de cada jogo encontram-se no Anexo C.
 >
@@ -186,6 +188,8 @@ Ao converter o cronograma em quadro editável (secção 1), atualizar o índice 
 > **Tabela 1 — Resultados dos 20 jogos da amostra de referência (`41000..41019`).** Fonte: Autor, a partir de `balance_sim_20.log`.
 >
 > Uma amostra alargada a 60 sementes (`41000..41059`) deu 28 vitórias dos Humanos (47%) e 32 dos Elfos (53%), com 90,1 resoluções em média, 60 jogos terminados e nenhuma falha de fila. Reconheço que uma amostra desta dimensão tem margem de incerteza considerável; por isso, qualquer alteração futura aos números deve ser medida novamente com o mesmo conjunto de sementes e complementada com um playtest humano, cujo guião está no Anexo F.
+>
+> **Limitação conhecida.** A cópia temporária da província usada ao resolver cada destino não transmite as marcas de cidade e fortaleza ao resolvedor. Assim, o cartão de batalha calcula a defesa como zero, embora a pré-visualização — que usa a província real — mostre os valores corretos. A captura do relatório de batalha no Anexo D reflete este comportamento. Optei por não alterar as regras depois de medir a amostra, para não invalidar os resultados aqui apresentados; o defeito deve ser corrigido e todas as sementes medidas de novo antes de qualquer comparação futura.
 
 ---
 
