@@ -1036,6 +1036,31 @@ func resolve_turn(turn_number: int = 1) -> Dictionary:
 	return summary
 
 
+## Builds the throwaway ProvinceData handed to CombatResolver. The resolver
+## reads terrain, is_fortress, ambush, garrison, home_guard and (through
+## defence_troops()/raw_defense_power()) is_city/is_fortress. Copying all of
+## them keeps a real city's defence and a wildland's lack of it distinct.
+func _combat_province(
+	source: ProvinceData,
+	garrison: Dictionary,
+	militia: int,
+	ambushed: bool,
+) -> ProvinceData:
+	var copy := ProvinceData.new()
+	copy.id = source.id
+	copy.display_name = source.display_name
+	copy.terrain = source.terrain
+	copy.owner_faction = source.owner_faction
+	copy.is_capital = source.is_capital
+	copy.is_city = source.is_city
+	copy.is_fortress = source.is_fortress
+	copy.is_impassable = source.is_impassable
+	copy.ambush = ambushed
+	copy.garrison = garrison.duplicate(true)
+	copy.home_guard = militia
+	return copy
+
+
 func _resolve_destination(
 	target_id: String,
 	incoming_moves: Array,
@@ -1081,14 +1106,15 @@ func _resolve_destination(
 				_shuffle(choices, rng)
 				attacker_faction = int(choices[0])
 			# Throwaway plains province: the wildland itself is never captured.
-			var trap := ProvinceData.new()
-			trap.id = target_id
-			trap.display_name = destination.display_name
+			# A corridor has no militia and no fortification, but it must be
+			# treated as defensible ground so the hidden army actually fights.
+			var trap := _combat_province(
+				destination, station[target_id], 0, true
+			)
 			trap.terrain = Balance.Terrain.PLAINS
 			trap.is_city = true
+			trap.is_fortress = false
 			trap.owner_faction = ambusher
-			trap.garrison = (station[target_id] as Dictionary).duplicate(true)
-			trap.ambush = true
 			var result := CombatResolver.resolve(
 				(hostile[attacker_faction] as Dictionary).duplicate(true),
 				trap, attacker_faction, rng
@@ -1192,14 +1218,12 @@ func _resolve_destination(
 		return
 
 	# Fight on a throwaway province: the live board is written only at the end.
-	var battle_target := ProvinceData.new()
-	battle_target.id = target.id
-	battle_target.display_name = target.display_name
-	battle_target.terrain = target.terrain
-	battle_target.owner_faction = owner
-	battle_target.garrison = defence.duplicate(true)
-	battle_target.home_guard = militia
-	battle_target.ambush = bool(final_ambush.get(target_id, false))
+	# Every field the resolver reads must come from the real ground; copying
+	# only terrain/garrison makes a city look like a wildland and lets CombatResolver
+	# take the "undefended" branch with zero losses.
+	var battle_target := _combat_province(
+		target, defence, militia, bool(final_ambush.get(target_id, false))
+	)
 	var result := CombatResolver.resolve(attack_units.duplicate(true), battle_target, attacker_faction, rng)
 	# A hidden army is revealed the moment it strikes, win or lose.
 	final_ambush[target_id] = false
@@ -1304,10 +1328,21 @@ func _field_battle(
 	var attacker_faction: int = first_faction if first_is_attacker else second_faction
 	var defender_faction: int = second_faction if first_is_attacker else first_faction
 
+	# Deliberately open ground: no terrain bonus, no fortress and no militia.
+	# is_city is still needed — ProvinceData.is_wildland() would otherwise return
+	# 0 defenders and the resolver would hand the province over without a fight.
 	var dummy := ProvinceData.new()
+	dummy.id = ""
+	dummy.display_name = "Field"
 	dummy.terrain = Balance.Terrain.PLAINS
+	dummy.is_city = true
+	dummy.is_fortress = false
+	dummy.is_capital = false
+	dummy.is_impassable = false
 	dummy.owner_faction = defender_faction
 	dummy.garrison = defender_units.duplicate(true)
+	dummy.home_guard = 0
+	dummy.ambush = false
 
 	var result := CombatResolver.resolve(attacker_units.duplicate(true), dummy, attacker_faction, rng)
 	result["field"] = true
