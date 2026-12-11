@@ -11,7 +11,10 @@ War-style campaign HUD (top bar, province dock, collapsible order queue with
 map arrows and badges, battle report with camera focus, toasts),
 victory/defeat screen, JSON save/load with auto-save each turn.
 The whole UI is localized in Portuguese and English, switchable in-game from a
-settings panel (language + fullscreen) and persisted between runs.
+settings panel (language, fullscreen, graphics quality, SFX volume and mute) and
+persisted between runs. Generated sound effects cover clicks, orders, recruits,
+end turn, battles, captures and victory/defeat; a short map flash and a detailed
+battle card make each resolved battle readable.
 
 Turns are **simultaneous**: the player queues orders, the bot queues its own
 orders without seeing them, and only then does one snapshot-based resolution
@@ -71,10 +74,13 @@ scripts/data/unit_type.gd     unit stats Resource
 scripts/data/unit_catalog.gd  builds UnitType cache from Balance.UNIT_DEFS
 scripts/core/game_state.gd    autoload "Game": stockpiles, income, actions
 scripts/core/turn_manager.gd  autoload "TurnManager": phases + signals
-scripts/core/settings.gd      autoload "Settings": language + fullscreen (user://settings.cfg)
+scripts/core/settings.gd      autoload "Settings": language, fullscreen, quality, SFX volume/mute (user://settings.cfg)
+scripts/core/sound.gd         autoload "Sound": generated SFX bus, volume and mute
 scripts/core/loc.gd           every PT/EN string and display-time helpers
 scripts/core/combat_resolver.gd  pure numeric combat
 scripts/core/save_system.gd   JSON save/load, versioning, atomic write
+scripts/map/battle_effect.gd  short map flash and loss numbers at the contested province
+scripts/tools/generate_sfx.py   deterministic stdlib WAV generator (assets/audio/)
 scripts/ai/bot_controller.gd  BT-driven bot (also used for headless sims)
 scripts/ai/tasks/bt_*.gd      tree leaves: recruit, attack, advance
 scripts/ui/hud.gd             player controller: selection, march, recruit,
@@ -347,10 +353,21 @@ run on the same seeds, so the effect of one rule is isolated:
 | **Highlands + peaks + fog + ambush (v0.7):** Highlands 14/5 and ×1.5 defence, up to 6 impassable peaks, 1-tile vision, hidden ambush orders | **Humans 13, Elves 7; 65% / 35%; 74.8 turns; 0 unfinished; 0 queue failures** |
 | **wildlands + city economy + new-game setup:** seed-shaped continents and ranges, wildland corridors owned through influence cities, city-based victory and the 150-turn stalemate breaker | **Humans 9, Elves 11; 45% / 55%; 87.3 turns; 0 unfinished; 0 queue failures** |
 
-The current rules meet both targets: the 45/55 reference split is restored and
-wars are long without hitting the 800-turn cap. An earlier version of ambush
-froze border armies forever (11/20 unfinished); letting a hidden army march
-out of its ambush restored 20/20 finished games.
+The 2026-12-10 combat fix gave battle dummies the real province role and
+militia, so the old numbers measured **Humans 15, Elves 45 (25% / 75%),
+122.2 turns, 41/60 stalemates** at the 60 seeds. The rebalance measured
+**Humans 29, Elves 31 (48% / 52%), 113.4 turns, 0 unfinished, 0 queue failures,
+36/60 stalemates**. Kept levers: Humans 1.15x gold/manpower and 0.54x recruit
+cost; Elves 1.0x gold/manpower and 1.35x recruit cost; ambush defence 1.1;
+defender loss factor 1.25. Win split, queue and turn-cap targets are met;
+stalemates are fewer but still common.
+
+The current rules meet the win-split, queue and turn-cap targets; wars are long
+without hitting the turn cap. An earlier version of ambush froze border armies
+forever (11/20 unfinished); letting a hidden army march out of its ambush
+restored 20/20 finished games. A smarter-bot experiment that weighted province
+income, fortress, capital and faction resource was reverted: both weight 0.25
+and 0.12 gave 35%/65% on the 20-seed probe, outside the 42-58% target.
 
 What each measurement says:
 
@@ -376,9 +393,9 @@ What each measurement says:
   The 45/55 split comes from Humans' 0.54x recruit cost; nearby values swing
   the 20-game sample (0.53x gives 50/50, 0.55x gives 40/60 Humans), so further
   changes should wait for a wider seed sample.
-- `ATTACKER_LOSS_FACTOR` / `DEFENDER_LOSS_FACTOR` were **not** changed: the
-  target was reached at 0.7/1.0, and lowering lethality would mostly lengthen
-  already long wars.
+- `ATTACKER_LOSS_FACTOR` is still 0.7. `DEFENDER_LOSS_FACTOR` was raised from
+  1.0 to 1.25 after the combat fix to break frozen fronts; losses are clamped
+  to the troops fielded, so a whole garrison can be wiped in one exchange.
 - The terrain economy is **capital-sensitive** because `BotController` recruits
   only in its capital (`_recruitment_province()`), so the capital's net gold
   sets army growth. The first terrain table gave the coast capital 32 gross gold
@@ -388,10 +405,10 @@ What each measurement says:
   45/55 split. Re-measure if recruitment ever spreads to other cities, since
   that removes this coupling.
 
-Do not tune by cost multipliers alone; re-measure with the 20-game runner
-above. Three of the doctrine rows ended unfinished (the 400-turn cap); a rule
-that raises the unfinished count is worse than one that slightly raises the
-win rate, so always check that column.
+Do not tune by cost multipliers alone; re-measure with the 60-game runner.
+`-- 20` is a direction probe only, never the gate. Three of the doctrine rows
+ended unfinished (the 400-turn cap); a rule that raises the unfinished count is
+worse than one that slightly raises the win rate, so always check that column.
 
 ## Conventions and gotchas
 

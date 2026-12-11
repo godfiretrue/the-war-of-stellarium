@@ -22,7 +22,7 @@ main_menu.tscn → map.tscn
                    └── hud.tscn (ordens, recursos, relatório)
 ```
 
-Autoloads: `Settings`, `Game` (GameState), `TurnManager`. O loop de jogo é orientado por fases e sinais, não por `process` a correr regras a cada frame.
+Autoloads: `Settings`, `Game` (GameState), `TurnManager`, `LoadingScreen`, `Sound` e o auxiliar do MCP. O loop de jogo é orientado por fases e sinais, não por `process` a correr regras a cada frame.
 
 ## 3. Mapa de módulos
 
@@ -59,7 +59,7 @@ scripts/data/     recursos de config e geração procedural
 scripts/ai/       bot e folhas de behaviour tree
 scripts/map/      render e hit-test
 scripts/ui/       menus, HUD e estilo partilhado
-scripts/tools/    verificações headless (worldgen_sweep.gd, balance_sim.gd)
+scripts/tools/    verificações headless (combat_check.gd, battle_fx_check.gd, sound_check.gd, worldgen_sweep.gd, balance_sim.gd) e gerador de SFX (generate_sfx.py)
 scenes/           árvores de cena autorais
 shaders/          shaders canvas
 docs/             GDD, lore, notas de funcionalidades (este guia)

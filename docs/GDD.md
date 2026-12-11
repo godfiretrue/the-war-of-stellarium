@@ -46,7 +46,9 @@ Explorar províncias neutras → ganhar ouro, manpower e recurso de facção →
 | Névoa de guerra e emboscadas | implemented | Fase 1.5 | Visão de próprias + vizinhas, memória de terreno, guarnição escondida que embosca | [design](features/fog-and-ambush/design.md) |
 | Bot e árvore de comportamento | implemented | MVP | LimboAI orquestra decisões em `BotController` | [arquitetura](ARCHITECTURE.md) |
 | HUD de campanha | implemented | MVP | Recursos, ordens, dock de província, relatório de batalha | [arquitetura](ARCHITECTURE.md) |
-| Save e localização | implemented | MVP + Fase 1.5 | JSON atómico versão 8, textos PT/EN via `Loc` | [arquitetura](ARCHITECTURE.md) |
+| Save e localização | implemented | MVP + Fase 1.5 | JSON atómico versão 9, textos PT/EN via `Loc` | [arquitetura](ARCHITECTURE.md) |
+| Feedback de batalha | implemented | Fase 1.5 | Flash e baixas no mapa, cartão com poderes, perdas, milícia e motivo da defesa | [arquitetura](ARCHITECTURE.md) |
+| Som e definições de áudio | implemented | Fase 1.5 | Oito SFX gerados por script, volume e mute persistidos em `Settings` | [arquitetura](ARCHITECTURE.md) |
 | Tipos de unidade e cerco | implemented | Fase 1.5 | Seis unidades por facção, ciclo de contra-ataques e cerco a fortalezas/Terras Altas | [design](features/combat-and-units/design.md) |
 | Menu de previsão de batalha | implemented | Fase 1.5 | Rácio de poder, baixas estimadas e intervalo, com névoa respeitada | [design](features/combat-and-units/design.md#previsão-de-batalha) |
 | Personalidade da IA por facção | implemented | Fase 1.5 | Doutrina por facção: Humanos preferem cavalaria e emboscam uma vez; Elfos leem terreno fortificado, preferem tropas à distância e emboscam com mais frequência | [arquitetura](ARCHITECTURE.md) |
@@ -71,9 +73,11 @@ Explorar províncias neutras → ganhar ouro, manpower e recurso de facção →
 ## Open questions
 
 - **Suposições a confirmar:** plataforma apenas PC, público 12+, idioma da documentação, sessão de ~76 turnos.
-- **Riscos:** o lore afirma 55% Humanos / 45% Elfos; em 60 seeds (`41000..41059`, mundo 2×) o simulador mede 52% / 48% depois do rosário de 12 unidades, todos terminados, sem falhas de fila. A janela antiga de 20 seeds dava outro resultado, pelo que alterações de regras são comparadas sempre com a base de 60 jogos. A Fase 2 tenta expandir o escopo além da PAP.
+- **Riscos:** o lore afirma 55% Humanos / 45% Elfos; em 60 seeds (`41000..41059`, mundo 2×) o simulador mede 48% / 52% depois da correção do combate e do reequilíbrio de 2026-12-10, todos terminados, sem falhas de fila, mas com 36/60 jogos decididos por estagnação. A janela antiga de 20 seeds dava outro resultado, pelo que alterações de regras são comparadas sempre com a base de 60 jogos. A Fase 2 tenta expandir o escopo além da PAP.
 
 ## Change log
+
+**0.3 (2026-12-10):** correção da província temporária de combate, feedback visual e cartão de batalha detalhado, oito SFX gerados por script com volume/mute persistidos, reequilíbrio medido em 48%/52% em 60 sementes.
 
 **0.2 (2026-11-25):** Terras Altas como quinto bioma, picos intransponíveis, névoa de guerra e ordem de emboscada; save passa à versão 7.
 

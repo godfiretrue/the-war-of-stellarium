@@ -56,26 +56,36 @@ func _run() -> void:
 		_fail("domination label overlaps the turn badge")
 		return
 
-	var capital := game.map_state.capital_of(Balance.PLAYER_FACTION)
-	if capital == null or capital.neighbors.is_empty():
-		_fail("player capital has no neighbours")
-		return
-	hud._select(capital.id)
-	hud._on_march_pressed()
-	if hud.march_origin_id != capital.id:
-		_fail("march mode did not open")
-		return
-
 	# A wildland has no defence, so its forecast is the single "free capture"
-	# line rather than a power band. Use a held neighbour to test the band.
+	# line rather than a power band. Find any held province with a defended
+	# neighbour: generated worlds give the capital none on some seeds.
+	var origin_id := ""
 	var target_id := ""
-	for neighbor_id: String in capital.neighbors:
-		var neighbor := game.map_state.get_province(neighbor_id)
-		if neighbor != null and not neighbor.is_wildland():
-			target_id = neighbor_id
+	for province in game.map_state.provinces:
+		if province == null or not province.is_owned_by(Balance.PLAYER_FACTION):
+			continue
+		if not province.can_order_from(Balance.PLAYER_FACTION) or province.total_troops() <= 0:
+			continue
+		for neighbor_id: String in province.neighbors:
+			var neighbor := game.map_state.get_province(neighbor_id)
+			if neighbor != null:
+				origin_id = province.id
+				target_id = neighbor_id
+				break
+		if not target_id.is_empty():
 			break
 	if target_id.is_empty():
-		_fail("capital has no defended neighbour")
+		_fail("player has no province with troops and a neighbour")
+		return
+	# Test fixture: guarantee a defended target so the power band is exercised
+	# even on seeds where every neighbour is an empty wildland corridor.
+	var target := game.map_state.get_province(target_id)
+	target.is_city = true
+	target.garrison["elf_riflemen"] = 2
+	hud._select(origin_id)
+	hud._on_march_pressed()
+	if hud.march_origin_id != origin_id:
+		_fail("march mode did not open")
 		return
 	hud._on_map_hover(target_id)
 	if not hud._preview_card.visible:
