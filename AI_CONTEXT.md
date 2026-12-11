@@ -357,10 +357,19 @@ The 2026-12-10 combat fix gave battle dummies the real province role and
 militia, so the old numbers measured **Humans 15, Elves 45 (25% / 75%),
 122.2 turns, 41/60 stalemates** at the 60 seeds. The rebalance measured
 **Humans 29, Elves 31 (48% / 52%), 113.4 turns, 0 unfinished, 0 queue failures,
-36/60 stalemates**. Kept levers: Humans 1.15x gold/manpower and 0.54x recruit
-cost; Elves 1.0x gold/manpower and 1.35x recruit cost; ambush defence 1.1;
-defender loss factor 1.25. Win split, queue and turn-cap targets are met;
-stalemates are fewer but still common.
+36/60 stalemates**.
+
+In round 2, an instrumented probe showed wildland stacks holding both factions'
+units failed `queue_move()` because `BotController` passed the full
+`province.garrison` instead of `_own_garrison(province)`. Filtering to own
+units cut 20-seed stalemates from 14/20 to 3/20 (at 80% / 20% Humans) and
+rebalancing `FACTION_MODIFIERS` (Humans `1.05x` gold/manpower, `0.78x` recruit
+cost; Elves `1.0x` gold/manpower, `1.10x` recruit cost) measured **Humans 29,
+Elves 31 (48% / 52%), 70.0 turns, 0 unfinished, 0 queue failures, 15/60
+stalemates** over 60 seeds. Adding a `_target_value()` tie-breaker in
+`best_attack_target()` for targets within ±15% combat odds measured **Humans 28,
+Elves 32 (47% / 53%), 66.0 turns, 0 unfinished, 0 queue failures, 14/60
+stalemates** over 60 seeds.
 
 The current rules meet the win-split, queue and turn-cap targets; wars are long
 without hitting the turn cap. An earlier version of ambush froze border armies
@@ -521,13 +530,12 @@ governments/laws, End of the World events, Rats faction.
    seed range) before touching numbers; the 20-game sample still has a wide
    confidence interval, and the doctrine rows show how easily a small rule
    swings the result.
-2. Optional: teach the bot to value province income (coast gold, fortresses)
-   when picking targets. It only compares combat odds today, so the terrain
-   economy does not yet shape its strategy.
+2. Done (round 2): `best_attack_target()` breaks ties within ±15% combat odds
+   using province gold income + capital/fortress bonuses.
 3. Optional: author the tree as a `.tres` in the LimboAI editor instead of
    code, once the shape is stable.
-4. Optional: the main menu still draws a visibly pixelated planet — replace it
-   with a downscaled render of the generated field, or hide the planet.
+4. Done (round 2): `BlackHole` (`scripts/ui/black_hole.gd`) uses
+   `TEXTURE_FILTER_LINEAR` and smooth breathing scaling.
 5. Optional: gamepad navigation for the HUD. Buttons are `focus_mode = NONE`
    today so keyboard shortcuts never steal focus; a controller pass needs focus
    neighbours and a way to keep Space/M working while a button has focus.
