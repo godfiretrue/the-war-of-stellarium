@@ -410,6 +410,7 @@ func best_attack_target(
 ) -> ProvinceData:
 	var best: ProvinceData = null
 	var best_ratio := 0.0
+	var best_value := -1.0
 	var attack := _units_attack_power(sending)
 
 	for target in game.map_state.neighbors_of(province.id):
@@ -429,11 +430,28 @@ func best_attack_target(
 			margin += doctrine().fortress_margin_bonus
 		if not ignore_odds and ratio < margin:
 			continue
-		if ratio > best_ratio:
+		var value := _target_value(target)
+		if best == null or ratio > best_ratio * 1.15:
 			best_ratio = ratio
+			best_value = value
+			best = target
+		elif ratio >= best_ratio * 0.85 and (value > best_value or (is_equal_approx(value, best_value) and ratio > best_ratio)):
+			best_ratio = ratio
+			best_value = value
 			best = target
 
 	return best
+
+
+## Strategic value used only to break ties between targets with similar odds.
+func _target_value(target: ProvinceData) -> float:
+	var income := Balance.terrain_income(target.terrain)
+	var value := float(income.get("gold", 0))
+	if target.is_capital:
+		value += 30.0
+	if target.is_fortress:
+		value += 15.0
+	return value
 
 
 # --- Rule 3: advance ------------------------------------------------------
