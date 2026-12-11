@@ -60,6 +60,7 @@ var _pulse_hot := false
 @onready var _turn: Label = $Root/TopBar/TopMargin/TopRow/TurnBadge/Turn
 @onready var _menu_button: Button = $Root/TopBar/TopMargin/TopRow/MenuButton
 @onready var _menu_popup: PopupMenu = $Root/TopBar/MenuPopup
+@onready var _bottom_panel: PanelContainer = $Root/BottomPanel
 @onready var _accent_bar: ColorRect = $Root/BottomPanel/PanelRow/AccentBar
 @onready var _name: Label = $Root/BottomPanel/PanelRow/InfoBox/ProvinceName
 @onready var _meta: Label = $Root/BottomPanel/PanelRow/InfoBox/ProvinceMeta
@@ -79,8 +80,9 @@ var _pulse_hot := false
 @onready var _orders_card: PanelContainer = $Root/OrdersCard
 @onready var _orders_title: Label = $Root/OrdersCard/OrdersBox/OrdersHeader/OrdersTitle
 @onready var _orders_collapse: Button = $Root/OrdersCard/OrdersBox/OrdersHeader/OrdersCollapse
-@onready var _orders_scroll: ScrollContainer = $Root/OrdersCard/OrdersBox/OrdersScroll
-@onready var _orders_list: VBoxContainer = $Root/OrdersCard/OrdersBox/OrdersScroll/OrdersList
+@onready var _orders_scroll: ScrollContainer = $Root/OrdersCard/OrdersBox/OrdersScrollWrap/OrdersScroll
+@onready var _orders_list: VBoxContainer = $Root/OrdersCard/OrdersBox/OrdersScrollWrap/OrdersScroll/OrdersList
+@onready var _orders_fade: TextureRect = $Root/OrdersCard/OrdersBox/OrdersScrollWrap/OrdersFade
 @onready var _battle_card: PanelContainer = $Root/BattleCard
 @onready var _battle_title: Label = $Root/BattleCard/BattleBox/BattleHeader/BattleTitle
 @onready var _battle_dismiss: Button = $Root/BattleCard/BattleBox/BattleHeader/BattleDismiss
@@ -157,6 +159,8 @@ func _connect_signals() -> void:
 	_menu_popup.id_pressed.connect(_on_menu_id)
 	_orders_tab.pressed.connect(_toggle_orders)
 	_orders_collapse.pressed.connect(_toggle_orders)
+	_orders_scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: _update_orders_fade())
+	_orders_scroll.resized.connect(_update_orders_fade)
 	_battle_dismiss.pressed.connect(_dismiss_battles)
 	_settings_panel.closed.connect(_on_settings_closed)
 	_end_turn.resized.connect(_on_end_turn_resized)
@@ -229,7 +233,8 @@ func _style() -> void:
 	UiStyle.apply_tab_button(_orders_tab)
 	_menu_button.add_theme_font_size_override("font_size", 16)
 
-	_orders_card.add_theme_stylebox_override("panel", UiStyle.hud_panel())
+	_orders_card.add_theme_stylebox_override("panel", UiStyle.orders_panel())
+	_orders_fade.texture = _orders_fade_texture()
 	_battle_card.add_theme_stylebox_override("panel", UiStyle.hud_panel())
 	_march_panel.add_theme_stylebox_override("panel", UiStyle.hud_panel())
 	_preview_card.add_theme_stylebox_override("panel", UiStyle.hud_panel())
@@ -1028,6 +1033,7 @@ func _select(province_id: String) -> void:
 	if map_view != null:
 		map_view.select_province(province_id)
 	_refresh()
+	_position_orders_card()
 
 
 func _selected_province() -> ProvinceData:
@@ -1229,21 +1235,46 @@ func _refresh_orders() -> void:
 		map_view.set_hovered_order({})
 
 	var orders := game.queued_orders_for(PLAYER)
-
-	if not orders.is_empty() and not _had_orders:
-		_orders_collapsed = false
 	if orders.is_empty():
 		_orders_collapsed = true
 	_had_orders = not orders.is_empty()
 
-	for index in orders.size():
-		var order: Dictionary = orders[index]
-		_orders_list.add_child(_order_row(order, index))
+	var entries := _merged_order_entries(orders)
+	for entry in entries:
+		_orders_list.add_child(_order_row(entry["order"], int(entry["cancel_index"])))
 
-	if not orders.is_empty():
-		_orders_scroll.custom_minimum_size.y = _card_list_height(orders.size(), ORDER_ROW_HEIGHT)
+	if not entries.is_empty():
+		var list_h := _card_list_height(entries.size(), 36.0)
+		var dock_top := _bottom_panel.position.y if _bottom_panel != null else get_viewport().get_visible_rect().size.y - 130.0
+		var max_scroll_h := maxf(36.0, dock_top - _orders_card.position.y - 54.0)
+		_orders_scroll.custom_minimum_size.y = minf(list_h, max_scroll_h)
+		_orders_card.size.y = 0.0
 
 	_update_orders_visibility()
+	_position_orders_card()
+	call_deferred("_update_orders_fade")
+
+
+func _merged_order_entries(orders: Array) -> Array:
+	var entries: Array = []
+	var recruit_by_key := {}
+	for index in orders.size():
+		var order: Dictionary = orders[index]
+		if String(order.get("type", "")) == "recruit":
+			var key := "%s:%s" % [String(order.get("province_id", "")), String(order.get("unit_id", ""))]
+			if recruit_by_key.has(key):
+				var existing: Dictionary = recruit_by_key[key]
+				var merged_order: Dictionary = existing["order"]
+				merged_order["count"] = int(merged_order.get("count", 0)) + int(order.get("count", 0))
+				existing["cancel_index"] = index
+				continue
+			var copy := order.duplicate(true)
+			var entry := {"order": copy, "cancel_index": index}
+			recruit_by_key[key] = entry
+			entries.append(entry)
+		else:
+			entries.append({"order": order, "cancel_index": index})
+	return entries
 
 
 func _update_orders_visibility() -> void:
@@ -1264,6 +1295,63 @@ func _toggle_orders() -> void:
 	else:
 		_orders_collapsed = not _orders_collapsed
 	_update_orders_visibility()
+	_position_orders_card()
+	call_deferred("_update_orders_fade")
+
+
+func _position_orders_card() -> void:
+	if _orders_card == null or get_viewport() == null:
+		return
+	var view_size := get_viewport().get_visible_rect().size
+	var card_w := maxf(_orders_card.size.x, 244.0)
+	var default_x := 12.0
+	var default_y := 94.0
+	var target_x := default_x
+	var target_y := default_y
+
+	var province := _selected_province()
+	if province != null and map_view != null:
+		var screen_pos: Vector2 = map_view.get_global_transform_with_canvas() * province.map_position
+		var dock_top := _bottom_panel.position.y if _bottom_panel != null else view_size.y - 130.0
+		var covers_left: bool = screen_pos.x < default_x + card_w + 20.0 and screen_pos.y > 48.0 and screen_pos.y < dock_top
+		if covers_left:
+			if not _battle_card.visible:
+				target_x = view_size.x - card_w - 12.0
+				target_y = 62.0
+			else:
+				var below_battle := _battle_card.position.y + _battle_card.size.y + 8.0
+				if below_battle + 120.0 < dock_top:
+					target_x = view_size.x - card_w - 12.0
+					target_y = below_battle
+
+	_orders_card.position = Vector2(target_x, target_y)
+
+
+func _orders_fade_texture() -> GradientTexture2D:
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([
+		Color(UiStyle.PANEL.r, UiStyle.PANEL.g, UiStyle.PANEL.b, 0.0),
+		Color(UiStyle.PANEL.r, UiStyle.PANEL.g, UiStyle.PANEL.b, 0.94),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill_from = Vector2(0.5, 0.0)
+	tex.fill_to = Vector2(0.5, 1.0)
+	tex.width = 4
+	tex.height = 18
+	return tex
+
+
+func _update_orders_fade() -> void:
+	if _orders_fade == null or _orders_scroll == null:
+		return
+	var bar := _orders_scroll.get_v_scroll_bar()
+	if bar == null:
+		_orders_fade.visible = false
+		return
+	var scrollable := bar.max_value > _orders_scroll.size.y + 2.0
+	var at_bottom := bar.value + _orders_scroll.size.y >= bar.max_value - 2.0
+	_orders_fade.visible = _orders_card.visible and scrollable and not at_bottom
 
 
 func _order_row(order: Dictionary, index: int) -> PanelContainer:

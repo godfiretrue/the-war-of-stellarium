@@ -216,7 +216,7 @@ visible = false
 layout_mode = 0
 offset_left = 12.0
 offset_top = 94.0
-offset_right = 312.0
+offset_right = 256.0
 offset_bottom = 94.0
 mouse_filter = 0
 
@@ -243,15 +243,38 @@ layout_mode = 2
 text = "◀"
 flat = true
 
-[node name="OrdersScroll" type="ScrollContainer" parent="Root/OrdersCard/OrdersBox"]
+[node name="OrdersScrollWrap" type="Control" parent="Root/OrdersCard/OrdersBox"]
+clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="OrdersScroll" type="ScrollContainer" parent="Root/OrdersCard/OrdersBox/OrdersScrollWrap"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 horizontal_scroll_mode = 0
 
-[node name="OrdersList" type="VBoxContainer" parent="Root/OrdersCard/OrdersBox/OrdersScroll"]
+[node name="OrdersList" type="VBoxContainer" parent="Root/OrdersCard/OrdersBox/OrdersScrollWrap/OrdersScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
+
+[node name="OrdersFade" type="TextureRect" parent="Root/OrdersCard/OrdersBox/OrdersScrollWrap"]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+expand_mode = 1
 
 [node name="BattleCard" type="PanelContainer" parent="Root"]
 visible = false

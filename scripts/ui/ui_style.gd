@@ -218,6 +218,17 @@ static func hud_panel() -> StyleBoxFlat:
 	return box
 
 
+## Compact translucent panel for the floating orders overlay.
+static func orders_panel() -> StyleBoxFlat:
+	var box := flat(Color(PANEL.r, PANEL.g, PANEL.b, 0.88), GOLD_TRIM, 5)
+	box.set_border_width_all(1)
+	box.content_margin_left = 12.0
+	box.content_margin_right = 12.0
+	box.content_margin_top = 10.0
+	box.content_margin_bottom = 10.0
+	return box
+
+
 ## Slimmer box for nested rows (order queue, battle entries).
 static func row_box() -> StyleBoxFlat:
 	var box := flat(Color(0.070, 0.080, 0.120, 0.92), Color(0.22, 0.25, 0.38, 0.75), 3)
