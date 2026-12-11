@@ -160,8 +160,8 @@ const HIGHLANDS_MIN_MOUNTAIN_FRACTION := 0.14
 ## Per-faction economy modifiers.
 ## gold/manpower: income multipliers. recruit_cost: multiplier on recruitment price.
 const FACTION_MODIFIERS := {
-	Faction.HUMANS: {"gold": 1.15, "manpower": 1.15, "recruit_cost": 0.54},
-	Faction.ELVES: {"gold": 1.0, "manpower": 1.0, "recruit_cost": 1.35},
+	Faction.HUMANS: {"gold": 1.05, "manpower": 1.05, "recruit_cost": 0.78},
+	Faction.ELVES: {"gold": 1.0, "manpower": 1.0, "recruit_cost": 1.10},
 }
 
 # --- Capital loss penalty ------------------------------------------------

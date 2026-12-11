@@ -391,7 +391,7 @@ func _execute_attacks(ignore_odds: bool) -> int:
 		# An attack keeps a token guard at home, but a stalled front goes all in:
 		# withholding troops during a stalemate produced wars that never ended.
 		var reserve: int = 0 if ignore_odds else Balance.GARRISON_INTERIOR + doctrine().attack_reserve_delta
-		var sending := _withhold(province.garrison.duplicate(), reserve)
+		var sending := _withhold(_own_garrison(province), reserve)
 		if CombatResolver.troop_count(sending) <= 0:
 			continue
 		var target := best_attack_target(province, sending, ignore_odds)
@@ -455,7 +455,7 @@ func advance_phase() -> void:
 			continue
 
 		var reserve := _minimum_garrison(province)
-		var sending := _withhold(province.garrison.duplicate(), reserve)
+		var sending := _withhold(_own_garrison(province), reserve)
 		if CombatResolver.troop_count(sending) <= 0:
 			continue
 
@@ -492,7 +492,7 @@ func _expand_into_open_ground() -> void:
 			continue
 
 		var reserve := _minimum_garrison(province)
-		var sending := _withhold(province.garrison.duplicate(), reserve)
+		var sending := _withhold(_own_garrison(province), reserve)
 		if CombatResolver.troop_count(sending) <= 0:
 			continue
 
@@ -612,6 +612,15 @@ func _first_step(came_from: Dictionary, from_id: String, goal_id: String) -> Pro
 		if step_id.is_empty():
 			return null
 	return game.map_state.get_province(step_id)
+
+
+func _own_garrison(province: ProvinceData) -> Dictionary:
+	var own: Dictionary = {}
+	for unit_id: String in province.garrison.keys():
+		var count := province.troops_of_type(bot_faction, unit_id)
+		if count > 0:
+			own[unit_id] = count
+	return own
 
 
 func _withhold(units: Dictionary, amount: int) -> Dictionary:
