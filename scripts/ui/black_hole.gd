@@ -2,9 +2,8 @@ extends TextureRect
 ## Plays the black-hole spritesheet (10 x 6 frames) as a looping animation and
 ## adds a very slow "breathing" scale so the menu never feels static.
 ##
-## The planet is sampled with nearest-neighbour filtering and its breathing is
-## snapped to whole design pixels, so it reads as pixel art instead of a
-## smoothly scaled HD sprite. The campaign field uses the same 4 px grid.
+## The planet is sampled with linear filtering and breathes smoothly so it
+## does not show blocky nearest-neighbour pixels when scaled up on the menu.
 ##
 ## The sheet lives at SHEET_PATH. If it is missing the node stays empty and
 ## only logs a warning, so the menu still works without the asset.
@@ -33,7 +32,7 @@ var _settings: GameSettings
 func _ready() -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(_update_pivot)
 	_update_pivot()
@@ -101,14 +100,10 @@ func _update_pivot() -> void:
 	pivot_offset = size * 0.5
 
 
-## Triangle wave over a full inhale/exhale cycle, rounded to whole `pixel_step`
-## pixels of extra size. The planet's edge therefore lands on the same grid as
-## the map instead of drifting through sub-pixel positions.
+## Triangle wave over a full inhale/exhale cycle, smoothly scaled.
 func _apply_breath() -> void:
 	var half_cycle := maxf(breathing_seconds, 0.01)
 	var phase := fposmod(_time, half_cycle * 2.0) / half_cycle
 	var amount := phase if phase <= 1.0 else 2.0 - phase
-	var base_px := maxf(size.x, 1.0)
-	var step_scale := pixel_step / base_px
 	var target := 1.0 + (breathing_scale - 1.0) * amount
-	scale = Vector2.ONE * (1.0 + roundf((target - 1.0) / step_scale) * step_scale)
+	scale = Vector2.ONE * target
