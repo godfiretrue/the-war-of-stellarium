@@ -163,6 +163,11 @@ const STRINGS := {
 		"battle_held": "território mantido",
 		"battle_swap_line": "Troca de posições: %s ↔ %s",
 		"battles_title": "Batalhas do turno (%d)",
+		"battle_militia": "Milícia: %d no início · %d baixas",
+		"battle_defence_terrain": "Defesa: %s",
+		"battle_defence_fortress": "fortaleza",
+		"battle_defence_ambush": "emboscada",
+		"battle_float": "-%d / -%d",
 
 		# --- Battle preview ---------------------------------------------
 		"preview_title": "Previsão — %s",
@@ -375,6 +380,11 @@ const STRINGS := {
 		"battle_held": "territory held",
 		"battle_swap_line": "Swap of positions: %s ↔ %s",
 		"battles_title": "Battles this turn (%d)",
+		"battle_militia": "Militia: %d at start · %d lost",
+		"battle_defence_terrain": "Defence: %s",
+		"battle_defence_fortress": "fortress",
+		"battle_defence_ambush": "ambush",
+		"battle_float": "-%d / -%d",
 
 		# --- Battle preview ---------------------------------------------
 		"preview_title": "Forecast — %s",

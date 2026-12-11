@@ -14,7 +14,7 @@ const PLAYER := Balance.PLAYER_FACTION
 ## Cards grow with their content but never past this share of the screen.
 const CARD_MAX_HEIGHT_RATIO := 0.40
 const ORDER_ROW_HEIGHT := 40.0
-const BATTLE_ROW_HEIGHT := 74.0
+const BATTLE_ROW_HEIGHT := 92.0
 const TOAST_HOLD_SECONDS := 2.6
 
 const MENU_SAVE := 0
@@ -1162,12 +1162,14 @@ func _battle_text(result: Dictionary) -> String:
 	var losses := Loc.t("battle_losses", [
 		int(result.get("attacker_losses", 0)), int(result.get("defender_losses", 0)),
 	])
+	var outcome := Loc.t("battle_captured") if bool(result.get("captured", false)) \
+		else Loc.t("battle_held")
 
 	if bool(result.get("swap", false)):
 		return "%s\n%s\n%s" % [
 			Loc.t("battle_swap_line", [from_name, to_name]),
 			losses,
-			Loc.t("battle_captured") if bool(result.get("captured", false)) else Loc.t("battle_held"),
+			outcome,
 		]
 
 	var title := Loc.t("battle_field", [String(result.get("province_name", "?"))])
@@ -1177,7 +1179,18 @@ func _battle_text(result: Dictionary) -> String:
 	if bool(result.get("ambush", false)):
 		title = Loc.t("battle_ambush", [to_name])
 
-	return "%s\n%s\n%s" % [
+	# Show what made the defence strong or weak: terrain, a fortress and an
+	# ambush all come from the battle result, never from live board state (the
+	# province may have changed hands since the report was produced).
+	var reasons: Array[String] = [Loc.t("battle_defence_terrain", [
+		Loc.terrain_name(int(result.get("terrain", Balance.Terrain.PLAINS))),
+	])]
+	if bool(result.get("is_fortress", false)):
+		reasons.append(Loc.t("battle_defence_fortress"))
+	if bool(result.get("ambush", false)):
+		reasons.append(Loc.t("battle_defence_ambush"))
+
+	var lines: Array[String] = [
 		title,
 		Loc.t("battle_line", [
 			Loc.faction_name(int(result.get("attacker_faction", 0))),
@@ -1185,11 +1198,16 @@ func _battle_text(result: Dictionary) -> String:
 			float(result.get("attacker_power", 0.0)),
 			float(result.get("defender_power", 0.0)),
 		]),
-		"%s · %s" % [
-			losses,
-			Loc.t("battle_captured") if bool(result.get("captured", false)) else Loc.t("battle_held"),
-		],
+		"%s · %s" % [losses, outcome],
+		" · ".join(reasons),
 	]
+	var militia_start := int(result.get("defender_home_guard", 0)) \
+		+ int(result.get("home_guard_losses", 0))
+	if militia_start > 0:
+		lines.append(Loc.t("battle_militia", [
+			militia_start, int(result.get("home_guard_losses", 0)),
+		]))
+	return "\n".join(lines)
 
 
 # --- Queued orders -------------------------------------------------------

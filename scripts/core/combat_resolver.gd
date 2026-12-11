@@ -314,6 +314,7 @@ static func _result(
 		"province": target.id,
 		"province_name": target.display_name,
 		"terrain": target.terrain,
+		"is_fortress": target.is_fortress,
 		"attacker_faction": attacker_faction,
 		"defender_faction": target.owner_faction,
 		"attacker_power": attack_power,

@@ -18,6 +18,7 @@ signal province_selected(province_id: String)
 signal province_hovered(province_id: String)
 
 const PROVINCE_SCENE := preload("res://scenes/map/province.tscn")
+const BATTLE_EFFECT := preload("res://scripts/map/battle_effect.gd")
 const TERRAIN_SHADER := preload("res://shaders/terrain.gdshader")
 const WATER_SHADER := preload("res://shaders/pixel_water.gdshader")
 const PLAYER := Balance.PLAYER_FACTION
@@ -116,6 +117,7 @@ func _ready() -> void:
 
 	game.state_changed.connect(_on_state_changed)
 	game.orders_changed.connect(_on_orders_changed)
+	game.battle_resolved.connect(_show_battle_effect)
 	turn_manager.phase_changed.connect(_on_phase_changed)
 	if _settings != null:
 		_last_quality = _settings.graphics_quality
@@ -551,6 +553,22 @@ func _update_hover(world_point: Vector2) -> void:
 		if view != null:
 			view.set_hovered(true)
 	province_hovered.emit(province_id)
+
+
+## One flash, wobble and floating loss counters per battle. The effect lives in
+## map space, so zoom and pan need no extra bookkeeping; it never takes input.
+func _show_battle_effect(result: Dictionary) -> void:
+	if _settings == null or not _settings.menu_animations_enabled():
+		return
+	var province_id := String(result.get("province_id", result.get("to_id", "")))
+	if province_id.is_empty():
+		return
+	var view: ProvinceView = _views.get(province_id, null)
+	if view == null:
+		return
+	var effect := BATTLE_EFFECT.new()
+	effect.setup(view.position, result)
+	add_child(effect)
 
 
 # --- Overlay -------------------------------------------------------------
