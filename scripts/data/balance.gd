@@ -134,7 +134,7 @@ const FORTRESS_UPKEEP_GOLD := 4
 ## An ambush hides a garrison from enemy intelligence until an enemy army
 ## enters the province. It is an order, not a passive terrain trait, and can
 ## only be given in an important position (city, fortress or defensive ground).
-const AMBUSH_DEFENSE_MULTIPLIER := 1.5
+const AMBUSH_DEFENSE_MULTIPLIER := 1.1
 const AMBUSH_ATTACKER_LOSS_MULTIPLIER := 1.25
 const AMBUSH_TERRAINS := [Terrain.HIGHLANDS, Terrain.MOUNTAINS, Terrain.FOREST]
 
@@ -160,8 +160,8 @@ const HIGHLANDS_MIN_MOUNTAIN_FRACTION := 0.14
 ## Per-faction economy modifiers.
 ## gold/manpower: income multipliers. recruit_cost: multiplier on recruitment price.
 const FACTION_MODIFIERS := {
-	Faction.HUMANS: {"gold": 1.0, "manpower": 1.0, "recruit_cost": 0.54},
-	Faction.ELVES: {"gold": 1.15, "manpower": 1.15, "recruit_cost": 1.0},
+	Faction.HUMANS: {"gold": 1.15, "manpower": 1.15, "recruit_cost": 0.54},
+	Faction.ELVES: {"gold": 1.0, "manpower": 1.0, "recruit_cost": 1.35},
 }
 
 # --- Capital loss penalty ------------------------------------------------
@@ -190,7 +190,7 @@ const CONQUEST_UNREST_TURNS := 2
 ## per loss than the attacker, so a clearly stronger attacker can break a
 ## garrison instead of chipping one trooper per round.
 const ATTACKER_LOSS_FACTOR := 0.7
-const DEFENDER_LOSS_FACTOR := 1.0
+const DEFENDER_LOSS_FACTOR := 1.25
 const COMBAT_RANDOM_MIN := 0.9
 const COMBAT_RANDOM_MAX := 1.1
 

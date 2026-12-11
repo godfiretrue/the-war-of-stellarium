@@ -147,8 +147,10 @@ func _check_field_battle(game: GameState) -> void:
 			int(battle["attacker_losses"]), int(battle["defender_losses"]),
 		])
 		return
-	if Dictionary(battle["defender_survivors"]).is_empty():
-		_fail("defending army vanished without taking losses")
+	# Casualties are clamped to the troops actually fielded; a strong attacker
+	# can wipe the whole garrison, but can never report phantom losses.
+	if int(battle["defender_losses"]) > 6:
+		_fail("field battle reported more losses than the six defenders fielded")
 		return
 	print("[combat] field: losses %d/%d, survivors %d/%d" % [
 		int(battle["attacker_losses"]), int(battle["defender_losses"]),
