@@ -99,6 +99,7 @@ var _pulse_hot := false
 @onready var _preview_note: Label = $Root/PreviewCard/PreviewBox/PreviewNote
 @onready var _settings_panel: SettingsPanel = $Root/SettingsPanel
 @onready var _settings: GameSettings = get_node("/root/Settings")
+@onready var _sound: SoundManager = get_node("/root/Sound")
 
 
 func _ready() -> void:
@@ -270,6 +271,7 @@ func _open_menu() -> void:
 
 
 func _on_menu_id(id: int) -> void:
+	_sound.play("click")
 	match id:
 		MENU_SAVE:
 			_on_save_pressed()
@@ -782,6 +784,8 @@ func _on_recruit(index: int) -> void:
 	var result := game.queue_recruit(PLAYER, selected_province_id, unit_ids[actual_index], 1)
 	if not bool(result.get("ok", false)):
 		_show_toast(Loc.reason(String(result.get("reason", ""))))
+	else:
+		_sound.play("recruit")
 	_refresh()
 
 
@@ -825,6 +829,7 @@ func _on_ambush_pressed() -> void:
 		_show_toast(Loc.reason(String(result.get("reason", ""))))
 	else:
 		_show_toast(Loc.t("order_short_ambush"))
+		_sound.play("queue")
 	_refresh()
 
 
@@ -833,6 +838,7 @@ func _on_end_turn_pressed() -> void:
 		return
 	_cancel_march()
 	_dismiss_battles()
+	_sound.play("end_turn")
 	turn_manager.end_player_turn()
 
 
@@ -904,6 +910,7 @@ func _handle_march_click(target_id: String) -> void:
 		return
 
 	_show_toast(Loc.t("hint_order_queued"))
+	_sound.play("queue")
 	_select(origin_id)
 
 

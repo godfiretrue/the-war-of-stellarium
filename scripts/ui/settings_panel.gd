@@ -18,10 +18,14 @@ signal closed
 @onready var _quality: OptionButton = $Center/Panel/Column/QualityRow/QualityOption
 @onready var _animation_label: Label = $Center/Panel/Column/AnimationRow/Label
 @onready var _animation: OptionButton = $Center/Panel/Column/AnimationRow/AnimationOption
+@onready var _sound_label: Label = $Center/Panel/Column/SoundRow/Label
+@onready var _volume: HSlider = $Center/Panel/Column/SoundRow/VolumeSlider
+@onready var _mute: CheckButton = $Center/Panel/Column/SoundRow/MuteCheck
 @onready var _note: Label = $Center/Panel/Column/Note
 @onready var _close: Button = $Center/Panel/Column/Close
 @onready var _panel: PanelContainer = $Center/Panel
 @onready var _settings: GameSettings = get_node("/root/Settings")
+@onready var _sound: SoundManager = get_node("/root/Sound")
 
 
 func _ready() -> void:
@@ -47,6 +51,8 @@ func _ready() -> void:
 	_fullscreen.toggled.connect(_on_fullscreen)
 	_quality.item_selected.connect(_on_quality)
 	_animation.item_selected.connect(_on_animation)
+	_volume.value_changed.connect(_on_volume)
+	_mute.toggled.connect(_on_mute)
 	_close.pressed.connect(close)
 
 	_settings.changed.connect(_refresh)
@@ -76,21 +82,35 @@ func close() -> void:
 
 
 func _on_language(value: String) -> void:
+	_sound.play("click")
 	_settings.set_language(value)
 
 
 func _on_fullscreen(value: bool) -> void:
+	_sound.play("click")
 	_settings.set_fullscreen(value)
 
 
 func _on_quality(index: int) -> void:
+	_sound.play("click")
 	_settings.set_quality(_quality.get_item_id(index))
 
 
 func _on_animation(index: int) -> void:
+	_sound.play("click")
 	# Item id 0 = animations on, id 1 = off. Keeping ids independent of the
 	# display order means retranslation cannot change the meaning.
 	_settings.set_menu_animations(_animation.get_item_id(index) == 0)
+
+
+func _on_volume(value: float) -> void:
+	_settings.set_sfx_volume(value)
+	_sound.play("click")
+
+
+func _on_mute(value: bool) -> void:
+	_sound.play("click")
+	_settings.set_sfx_muted(value)
 
 
 func _refresh() -> void:
@@ -99,6 +119,8 @@ func _refresh() -> void:
 	_fullscreen_label.text = Loc.t("fullscreen")
 	_quality_label.text = Loc.t("graphics_quality")
 	_animation_label.text = Loc.t("menu_animations")
+	_sound_label.text = Loc.t("sound_volume")
+	_mute.text = Loc.t("sound_mute")
 	_note.text = Loc.t("settings_note")
 	_close.text = Loc.t("close")
 
@@ -107,6 +129,8 @@ func _refresh() -> void:
 	_language_pt.set_pressed_no_signal(_settings.language == "pt")
 	_language_en.set_pressed_no_signal(_settings.language == "en")
 	_fullscreen.set_pressed_no_signal(_settings.fullscreen)
+	_volume.set_value_no_signal(_settings.sfx_volume)
+	_mute.set_pressed_no_signal(_settings.sfx_muted)
 
 	# Rebuild the preset list once, then only retranslate it. Clearing it again
 	# would run inside our own item_selected handler when the player picks a

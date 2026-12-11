@@ -35,6 +35,7 @@ var _intro_tween: Tween
 @onready var _settings_panel: SettingsPanel = %SettingsPanel
 @onready var _new_game_panel = %NewGamePanel
 @onready var _settings: GameSettings = get_node("/root/Settings")
+@onready var _sound: SoundManager = get_node("/root/Sound")
 
 
 func _ready() -> void:
@@ -118,6 +119,7 @@ func _open_new_game_setup() -> void:
 func _on_new_game() -> void:
 	if _loading:
 		return
+	_sound.play("click")
 	_begin_loading(
 		-1, false, {}, MapFactory.DEFAULT_WORLD_SCALE, Balance.Difficulty.NORMAL
 	)
@@ -136,6 +138,7 @@ func _on_new_game_confirmed(options: Dictionary) -> void:
 func _on_continue() -> void:
 	if _loading:
 		return
+	_sound.play("click")
 	var result := SaveSystem.read_save()
 	if not bool(result.get("ok", false)):
 		_status.text = Loc.t("load_failed", [String(result.get("reason", "unknown"))])
@@ -294,6 +297,7 @@ func _exit_tree() -> void:
 
 
 func _on_quit() -> void:
+	_sound.play("click")
 	get_tree().quit()
 
 

@@ -18,6 +18,10 @@ const DEFAULT_LANGUAGE := "pt"
 ## Menu ambience starts on. The setting is about CPU/GPU cost and motion
 ## sensitivity, not about the saved graphics preset.
 const DEFAULT_MENU_ANIMATIONS := true
+## Sound effects share one bus; volume is linear 0..1 and mute is separate so
+## the slider keeps its position when the player toggles sound off.
+const DEFAULT_SFX_VOLUME := 0.8
+const DEFAULT_SFX_MUTED := false
 
 ## Graphics presets. Low renders the campaign at the 1152x648 design resolution
 ## and strips the expensive shader layers; High renders at the native window
@@ -37,6 +41,8 @@ const BASE_SIZE := Vector2i(1152, 648)
 var language: String = DEFAULT_LANGUAGE
 var fullscreen := false
 var menu_animations := DEFAULT_MENU_ANIMATIONS
+var sfx_volume := DEFAULT_SFX_VOLUME
+var sfx_muted := DEFAULT_SFX_MUTED
 ## -1 means "not chosen yet": _ready() picks a preset from the video adapter.
 var graphics_quality: int = -1
 
@@ -52,6 +58,8 @@ func load_settings() -> void:
 		fullscreen = bool(config.get_value("ui", "fullscreen", fullscreen))
 		menu_animations = bool(config.get_value("ui", "menu_animations", menu_animations))
 		graphics_quality = int(config.get_value("video", "quality", graphics_quality))
+		sfx_volume = clampf(float(config.get_value("audio", "volume", sfx_volume)), 0.0, 1.0)
+		sfx_muted = bool(config.get_value("audio", "muted", sfx_muted))
 
 	if not LANGUAGES.has(language):
 		language = DEFAULT_LANGUAGE
@@ -68,6 +76,8 @@ func save_settings() -> void:
 	config.set_value("ui", "fullscreen", fullscreen)
 	config.set_value("ui", "menu_animations", menu_animations)
 	config.set_value("video", "quality", graphics_quality)
+	config.set_value("audio", "volume", sfx_volume)
+	config.set_value("audio", "muted", sfx_muted)
 	config.save(PATH)
 
 
@@ -97,6 +107,23 @@ func set_menu_animations(value: bool) -> void:
 	if value == menu_animations:
 		return
 	menu_animations = value
+	save_settings()
+	changed.emit()
+
+
+func set_sfx_volume(value: float) -> void:
+	var clamped := clampf(value, 0.0, 1.0)
+	if is_equal_approx(clamped, sfx_volume):
+		return
+	sfx_volume = clamped
+	save_settings()
+	changed.emit()
+
+
+func set_sfx_muted(value: bool) -> void:
+	if value == sfx_muted:
+		return
+	sfx_muted = value
 	save_settings()
 	changed.emit()
 
