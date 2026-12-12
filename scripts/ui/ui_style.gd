@@ -25,6 +25,9 @@ const TEXT_DISABLED := Color(0.34, 0.36, 0.44)
 const HUMAN := Color(0.35, 0.60, 1.0)
 const ELVES := Color(0.30, 0.90, 0.50)
 const NEUTRAL := Color(0.72, 0.74, 0.80)
+## Fog is a dark blue-grey, not black: unexplored land still reads as part of
+## the same world instead of a hole punched in the map.
+const FOG := Color(0.10, 0.14, 0.22)
 ## Muted marker for pass-through wildlands: no castle, no garrison, no claim.
 const WILDLAND := Color(0.55, 0.62, 0.66, 0.70)
 

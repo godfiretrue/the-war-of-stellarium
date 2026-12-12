@@ -21,6 +21,7 @@ const PROVINCE_SCENE := preload("res://scenes/map/province.tscn")
 const BATTLE_EFFECT := preload("res://scripts/map/battle_effect.gd")
 const TERRAIN_SHADER := preload("res://shaders/terrain.gdshader")
 const WATER_SHADER := preload("res://shaders/pixel_water.gdshader")
+const FOG_SHADER := preload("res://shaders/fog.gdshader")
 const PLAYER := Balance.PLAYER_FACTION
 const WORLD_SIZE := Vector2(1152, 648)
 const DEEP_SEA := Color(0.03, 0.10, 0.20)
@@ -70,6 +71,9 @@ var _hovered_province_id: String = ""
 var _overlay: Node2D
 var _terrain: ColorRect
 var _water: ColorRect
+var _fog_veil: ColorRect
+var _fog_image: Image
+var _fog_texture: ImageTexture
 var _base_scale := Vector2.ONE
 ## Current zoom relative to the fitted view (1.0 = whole world visible).
 var _zoom := 1.0
@@ -369,6 +373,35 @@ func _apply_fog() -> void:
 			game.is_province_explored(PLAYER, province_id),
 			game.is_province_visible(PLAYER, province_id)
 		)
+	_upload_fog_mask()
+
+
+## One byte per map cell: 0 = visible, 140 = remembered terrain, 255 = unknown.
+## The veil shader blurs this mask, so soft edges cost one small texture update
+## per fog change instead of a second pass over every province polygon.
+func _upload_fog_mask() -> void:
+	if game == null or state == null or _fog_image == null or _fog_texture == null:
+		return
+	var labels := state.label_ids
+	if labels.is_empty():
+		return
+	var strengths := PackedByteArray()
+	strengths.resize(labels.size())
+	for index in labels.size():
+		var province_id := labels[index]
+		if game.is_province_visible(PLAYER, province_id):
+			strengths[index] = 0
+		elif game.is_province_explored(PLAYER, province_id):
+			strengths[index] = 140
+		else:
+			strengths[index] = 255
+	var data := _fog_image.get_data()
+	var count: int = mini(data.size(), state.label_grid.size())
+	for index in count:
+		var label := state.label_grid[index]
+		data[index] = strengths[label] if label >= 0 and label < strengths.size() else 0
+	_fog_image.set_data(state.grid_size.x, state.grid_size.y, false, Image.FORMAT_R8, data)
+	_fog_texture.update(_fog_image)
 
 
 ## The terrain is one world-sized rectangle painted by a shader that reads the
@@ -400,6 +433,24 @@ func _build_terrain() -> void:
 		# The animated water pass is the second full-screen shader. Low hides it
 		# and lets the terrain shader's flat sea show instead.
 		_water.visible = quality > GameSettings.QUALITY_LOW
+
+	# One world-sized veil replaces the old per-province polygons. It samples a
+	# per-cell intelligence mask, so its boundary stays soft and it sits above
+	# rivers and relief instead of letting them show through unexplored land.
+	if FOG_SHADER != null and _fog_veil == null:
+		_fog_veil = ColorRect.new()
+		_fog_veil.name = "FogVeil"
+		_fog_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fog_veil.z_index = 6
+		add_child(_fog_veil)
+	if _fog_veil != null:
+		_fog_veil.size = world_size
+		var fog_material := ShaderMaterial.new()
+		fog_material.shader = FOG_SHADER
+		fog_material.set_shader_parameter("world_size", world_size)
+		fog_material.set_shader_parameter("grid_size", Vector2(state.grid_size) if state != null else WORLD_SIZE / 4.0)
+		fog_material.set_shader_parameter("fog_color", UiStyle.FOG)
+		_fog_veil.material = fog_material
 
 	if state == null or state.field_image == null:
 		return
@@ -437,6 +488,12 @@ func _build_terrain() -> void:
 	var backdrop := get_node_or_null("Background/Fill") as ColorRect
 	if backdrop != null:
 		backdrop.color = DEEP_SEA
+
+	if state.grid_size.x > 0 and state.grid_size.y > 0 and _fog_veil != null:
+		_fog_image = Image.create(state.grid_size.x, state.grid_size.y, false, Image.FORMAT_R8)
+		_fog_texture = ImageTexture.create_from_image(_fog_image)
+		(_fog_veil.material as ShaderMaterial).set_shader_parameter("fog_mask", _fog_texture)
+	_upload_fog_mask()
 
 
 ## Keeps one water pixel the same size on screen when the view scale or a
@@ -583,12 +640,32 @@ func _draw_overlay() -> void:
 		if river.size() < 2:
 			continue
 		var width := state.river_widths[river_index] if river_index < state.river_widths.size() else 2.0
-		_overlay.draw_polyline(river, Color(0.03, 0.10, 0.16, 0.30), width * 1.55, true)
-		_overlay.draw_polyline(river, Color(0.22, 0.45, 0.66, 0.90), width, true)
-		_overlay.draw_polyline(river, Color(0.55, 0.75, 0.90, 0.26), maxf(width * 0.26, 0.6), true)
+		# Rivers are terrain memory, not live intelligence: show them only where
+		# the player has been. Split the line at fogged cells instead of drawing
+		# it through unknown land and relying on the veil to cover it.
+		var visible := PackedVector2Array()
+		for point in river:
+			var province_id := state.province_id_at(point)
+			var remembered: bool = province_id.is_empty() or game == null \
+				or game.is_province_explored(PLAYER, province_id) \
+				or game.is_province_visible(PLAYER, province_id)
+			if remembered:
+				visible.append(point)
+			else:
+				if visible.size() >= 2:
+					_draw_river_line(visible, width)
+				visible.clear()
+		if visible.size() >= 2:
+			_draw_river_line(visible, width)
 
 	_draw_queued_orders()
 	_draw_march_hints()
+
+
+func _draw_river_line(points: PackedVector2Array, width: float) -> void:
+	_overlay.draw_polyline(points, Color(0.03, 0.10, 0.16, 0.30), width * 1.55, true)
+	_overlay.draw_polyline(points, Color(0.22, 0.45, 0.66, 0.90), width, true)
+	_overlay.draw_polyline(points, Color(0.55, 0.75, 0.90, 0.26), maxf(width * 0.26, 0.6), true)
 
 
 ## One curved arrow per queued march, with a troop-count badge at its middle.

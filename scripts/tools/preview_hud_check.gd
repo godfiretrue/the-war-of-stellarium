@@ -41,6 +41,14 @@ func _run() -> void:
 	if hud == null or game == null or game.map_state == null:
 		_fail("campaign HUD is missing")
 		return
+	var fog_veil := current_scene.get_node_or_null("FogVeil") as ColorRect
+	if fog_veil == null or fog_veil.material == null:
+		_fail("fog veil is missing")
+		return
+	var fog_mask := (fog_veil.material as ShaderMaterial).get_shader_parameter("fog_mask") as Texture2D
+	if fog_mask == null:
+		_fail("fog veil has no intelligence mask")
+		return
 
 	var victory_chip := hud.get_node_or_null(
 		"Root/TopBar/TopMargin/TopRow/VictoryChip") as Control

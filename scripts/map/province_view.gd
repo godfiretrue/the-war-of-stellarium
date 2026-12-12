@@ -248,16 +248,12 @@ func _apply_border() -> void:
 		z_index = 0
 
 
-## Three fog states: unknown land is opaque, remembered land is dithered, and
-## visible land hides the veil so the normal ownership tint reads unchanged.
+## Fog is now one world-sized veil in MapView, sampled from a blurred mask.
+## Keeping the per-province polygon visible would double the veil and restore
+## the hard province silhouette the veil is meant to remove.
 func _apply_fog_state() -> void:
-	if _fog == null or _fog.material == null:
-		return
-	var mode := 2
-	if _explored:
-		mode = 0 if _intel else 1
-	_fog.visible = mode != 0
-	(_fog.material as ShaderMaterial).set_shader_parameter("fog_mode", mode)
+	if _fog != null:
+		_fog.visible = false
 
 
 func _faction_line_color() -> Color:
