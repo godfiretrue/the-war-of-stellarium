@@ -102,13 +102,10 @@ const RESOURCE_NAMES := {
 const STARTING_GOLD := 120
 const STARTING_MANPOWER := 24
 
-## Base gold and manpower produced by one province of each terrain, before the
-## capital bonus and faction modifiers. The four entries average ~14.5 gold and
-## ~5.5 manpower, close to the old flat 15/5 so the measured balance stays
-## comparable. Coast still leads on gold, plains on manpower, and mountains sit
-## in between with the best defence.
-## Cities and fortresses carry the whole economy now, so their yields are
-## roughly twice the old per-province values. Wildlands produce nothing.
+## Base gold and manpower produced by one city of each terrain, before the
+## capital bonus and faction modifiers. Coast leads on gold, plains on
+## manpower, and mountains sit in between with the best defence. Wildlands
+## produce nothing.
 const TERRAIN_INCOME := {
 	Terrain.PLAINS: {"gold": 27, "manpower": 20},
 	Terrain.FOREST: {"gold": 25, "manpower": 12},

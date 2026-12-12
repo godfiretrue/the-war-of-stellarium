@@ -88,7 +88,7 @@ func _on_battle(result: Dictionary) -> void:
 	play("battle")
 	if bool(result.get("captured", false)):
 		# Let the impact land before the capture sting. The timer is owned by
-		# the tree, so quitting a headless check mid-fade is harmless.
+		# the tree, so quitting a headless check early is harmless.
 		get_tree().create_timer(0.18).timeout.connect(func() -> void: play("capture"))
 
 
