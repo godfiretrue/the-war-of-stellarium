@@ -88,6 +88,13 @@ func _run() -> void:
 	if not hint.visible or hint_text.text.is_empty() or hint_close.text.is_empty():
 		_fail("first-turn hint is not shown on turn 1")
 		return
+	var dock := hud.get_node_or_null("Root/BottomPanel") as PanelContainer
+	if dock == null or hint.position.y + hint.size.y > dock.position.y:
+		_fail("first-turn hint overlaps the bottom dock")
+		return
+	if hint_text.get_line_count() > 1:
+		_fail("first-turn hint wrapped to more than one line")
+		return
 	hint_close.pressed.emit()
 	if hint.visible or not settings.first_turn_hint_seen:
 		_fail("first-turn hint dismissal was not saved")

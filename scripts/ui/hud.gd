@@ -397,6 +397,35 @@ func _update_first_turn_hint() -> void:
 	_hint_close.text = Loc.t("close")
 	_first_turn_hint.visible = turn_manager.turn_number == 1 \
 		and turn_manager.is_player_planning() and not _settings.first_turn_hint_seen
+	if _first_turn_hint.visible:
+		_position_first_turn_hint()
+
+
+## Keeps the hint just above the dock, stepping sideways if it would cover the
+## selected province. The dock is the other fixed overlay at that height.
+func _position_first_turn_hint() -> void:
+	if _first_turn_hint == null or get_viewport() == null:
+		return
+	var view_size := get_viewport().get_visible_rect().size
+	var hint_w := maxf(_first_turn_hint.size.x, 420.0)
+	var hint_h := maxf(_first_turn_hint.size.y, 32.0)
+	var dock_top := view_size.y - 134.0
+	if _bottom_panel != null:
+		dock_top = _bottom_panel.position.y
+	var y := dock_top - hint_h - 8.0
+	var x := (view_size.x - hint_w) * 0.5
+
+	var province := _selected_province()
+	if province != null and map_view != null:
+		var screen_pos: Vector2 = map_view.get_global_transform_with_canvas() \
+			* province.map_position
+		if Rect2(x, y, hint_w, hint_h).grow(16.0).has_point(screen_pos):
+			if screen_pos.x >= view_size.x * 0.5:
+				x = 12.0
+			else:
+				x = view_size.x - hint_w - 12.0
+
+	_first_turn_hint.position = Vector2(x, y)
 
 
 func _dismiss_first_turn_hint() -> void:

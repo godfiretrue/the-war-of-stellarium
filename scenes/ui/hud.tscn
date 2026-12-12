@@ -453,13 +453,15 @@ autowrap_mode = 2
 visible = false
 layout_mode = 0
 anchor_left = 0.5
-anchor_top = 0.0
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.0
-offset_left = -195.0
-offset_top = 102.0
-offset_right = 195.0
-offset_bottom = 150.0
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -174.0
+offset_right = 210.0
+offset_bottom = -142.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 
 [node name="HintBox" type="HBoxContainer" parent="Root/FirstTurnHint"]
@@ -467,14 +469,14 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="HintText" type="Label" parent="Root/FirstTurnHint/HintBox"]
-custom_minimum_size = Vector2(300, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
 theme_override_font_sizes/font_size = 11
-text = "Seleciona uma província · M marcha · R recruta · Espaço termina o turno."
-autowrap_mode = 3
+text = "Seleciona província · M marcha · R recruta · Espaço termina"
+autowrap_mode = 0
 
 [node name="HintClose" type="Button" parent="Root/FirstTurnHint/HintBox"]
 custom_minimum_size = Vector2(62, 28)
