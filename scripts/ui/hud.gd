@@ -111,6 +111,9 @@ var _pulse_hot := false
 @onready var _preview_band: Label = $Root/PreviewCard/PreviewBox/PreviewBand
 @onready var _preview_note: Label = $Root/PreviewCard/PreviewBox/PreviewNote
 @onready var _settings_panel: SettingsPanel = $Root/SettingsPanel
+@onready var _first_turn_hint: PanelContainer = $Root/FirstTurnHint
+@onready var _hint_text: Label = $Root/FirstTurnHint/HintBox/HintText
+@onready var _hint_close: Button = $Root/FirstTurnHint/HintBox/HintClose
 @onready var _settings: GameSettings = get_node("/root/Settings")
 @onready var _sound: SoundManager = get_node("/root/Sound")
 
@@ -174,6 +177,7 @@ func _connect_signals() -> void:
 	_orders_scroll.resized.connect(_update_orders_fade)
 	_battle_dismiss.pressed.connect(_dismiss_battles)
 	_settings_panel.closed.connect(_on_settings_closed)
+	_hint_close.pressed.connect(_dismiss_first_turn_hint)
 	_end_turn.resized.connect(_on_end_turn_resized)
 
 
@@ -187,6 +191,7 @@ func _connect_signals() -> void:
 func _setup_focus_neighbors() -> void:
 	var loop: Array[Control] = [
 		_menu_button,      # top right
+		_hint_close,       # turn-1 hint, hidden once dismissed
 		_battle_dismiss,   # battle card, right edge
 		_end_turn,         # bottom right
 		_march,            # bottom centre
@@ -263,6 +268,10 @@ func _style() -> void:
 	_battle_card.add_theme_stylebox_override("panel", UiStyle.hud_panel())
 	_march_panel.add_theme_stylebox_override("panel", UiStyle.hud_panel())
 	_preview_card.add_theme_stylebox_override("panel", UiStyle.hud_panel())
+	_first_turn_hint.add_theme_stylebox_override("panel", UiStyle.orders_panel())
+	UiStyle.apply_ghost_button(_hint_close)
+	_hint_close.add_theme_font_size_override("font_size", UiStyle.FONT_SMALL)
+	_hint_text.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
 
 	var toast_box := UiStyle.flat(Color(0.030, 0.038, 0.065, 0.97), UiStyle.GOLD_TRIM, 6)
 	toast_box.set_border_width_all(1)
@@ -344,7 +353,22 @@ func _refresh() -> void:
 	_refresh_buttons()
 	_refresh_orders()
 	_refresh_menu()
+	_update_first_turn_hint()
 	_update_end_turn_pulse()
+
+
+## The turn-1 hint teaches the four controls the player needs first. It lives in
+## Settings, not in the save, so Continue and new games share one dismissal.
+func _update_first_turn_hint() -> void:
+	_hint_text.text = Loc.t("first_turn_hint")
+	_hint_close.text = Loc.t("close")
+	_first_turn_hint.visible = turn_manager.turn_number == 1 \
+		and turn_manager.is_player_planning() and not _settings.first_turn_hint_seen
+
+
+func _dismiss_first_turn_hint() -> void:
+	_first_turn_hint.visible = false
+	_settings.mark_first_turn_hint_seen()
 
 
 func _refresh_economy() -> void:

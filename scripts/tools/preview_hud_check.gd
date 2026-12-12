@@ -74,6 +74,27 @@ func _run() -> void:
 		_fail("victory chip overlaps the turn badge")
 		return
 
+	# Turn-1 hint: visible on the first planning turn, dismissed once and saved.
+	var settings := get_root().get_node_or_null("Settings") as GameSettings
+	var hint := hud.get_node_or_null("Root/FirstTurnHint") as PanelContainer
+	var hint_text := hud.get_node_or_null("Root/FirstTurnHint/HintBox/HintText") as Label
+	var hint_close := hud.get_node_or_null("Root/FirstTurnHint/HintBox/HintClose") as Button
+	if settings == null or hint == null or hint_text == null or hint_close == null:
+		_fail("first-turn hint is missing")
+		return
+	var hint_was_seen := settings.first_turn_hint_seen
+	settings.first_turn_hint_seen = false
+	hud._refresh()
+	if not hint.visible or hint_text.text.is_empty() or hint_close.text.is_empty():
+		_fail("first-turn hint is not shown on turn 1")
+		return
+	hint_close.pressed.emit()
+	if hint.visible or not settings.first_turn_hint_seen:
+		_fail("first-turn hint dismissal was not saved")
+		return
+	settings.first_turn_hint_seen = hint_was_seen
+	settings.save_settings()
+
 	# A wildland has no defence, so its forecast is the single "free capture"
 	# line rather than a power band. Find any held province with a defended
 	# neighbour: generated worlds give the capital none on some seeds.

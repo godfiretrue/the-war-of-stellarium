@@ -22,6 +22,9 @@ const DEFAULT_MENU_ANIMATIONS := true
 ## the slider keeps its position when the player toggles sound off.
 const DEFAULT_SFX_VOLUME := 0.8
 const DEFAULT_SFX_MUTED := false
+## The turn-1 control hint is a teaching aid, not a preference: once dismissed
+## it stays dismissed across sessions and Continue loads.
+const DEFAULT_FIRST_TURN_HINT_SEEN := false
 
 ## Graphics presets. Low renders the campaign at the 1152x648 design resolution
 ## and strips the expensive shader layers; High renders at the native window
@@ -43,6 +46,7 @@ var fullscreen := false
 var menu_animations := DEFAULT_MENU_ANIMATIONS
 var sfx_volume := DEFAULT_SFX_VOLUME
 var sfx_muted := DEFAULT_SFX_MUTED
+var first_turn_hint_seen := DEFAULT_FIRST_TURN_HINT_SEEN
 ## -1 means "not chosen yet": _ready() picks a preset from the video adapter.
 var graphics_quality: int = -1
 
@@ -60,6 +64,7 @@ func load_settings() -> void:
 		graphics_quality = int(config.get_value("video", "quality", graphics_quality))
 		sfx_volume = clampf(float(config.get_value("audio", "volume", sfx_volume)), 0.0, 1.0)
 		sfx_muted = bool(config.get_value("audio", "muted", sfx_muted))
+		first_turn_hint_seen = bool(config.get_value("ui", "first_turn_hint_seen", first_turn_hint_seen))
 
 	if not LANGUAGES.has(language):
 		language = DEFAULT_LANGUAGE
@@ -75,6 +80,7 @@ func save_settings() -> void:
 	config.set_value("ui", "language", language)
 	config.set_value("ui", "fullscreen", fullscreen)
 	config.set_value("ui", "menu_animations", menu_animations)
+	config.set_value("ui", "first_turn_hint_seen", first_turn_hint_seen)
 	config.set_value("video", "quality", graphics_quality)
 	config.set_value("audio", "volume", sfx_volume)
 	config.set_value("audio", "muted", sfx_muted)
@@ -109,6 +115,15 @@ func set_menu_animations(value: bool) -> void:
 	menu_animations = value
 	save_settings()
 	changed.emit()
+
+
+## Dismissing the turn-1 hint only touches its own flag; no signal is emitted
+## because the HUD hides the panel itself.
+func mark_first_turn_hint_seen() -> void:
+	if first_turn_hint_seen:
+		return
+	first_turn_hint_seen = true
+	save_settings()
 
 
 func set_sfx_volume(value: float) -> void:
