@@ -85,7 +85,8 @@ var _pulse_hot := false
 @onready var _recruit_page: Button = $Root/BottomPanel/PanelRow/ActionsBox/RecruitHeader/RecruitPage
 @onready var _march: Button = $Root/BottomPanel/PanelRow/ActionsBox/ActionRow/March
 @onready var _ambush: Button = $Root/BottomPanel/PanelRow/ActionsBox/ActionRow/Ambush
-@onready var _end_turn: Button = $Root/EndTurn
+@onready var _end_turn: Button = $Root/EndTurnBox/EndTurn
+@onready var _end_turn_summary: Label = $Root/EndTurnBox/EndTurnSummary
 @onready var _orders_tab: Button = $Root/OrdersTab
 @onready var _orders_card: PanelContainer = $Root/OrdersCard
 @onready var _orders_title: Label = $Root/OrdersCard/OrdersBox/OrdersHeader/OrdersTitle
@@ -1338,6 +1339,10 @@ func _refresh_orders() -> void:
 		var max_scroll_h := maxf(36.0, dock_top - _orders_card.position.y - 54.0)
 		_orders_scroll.custom_minimum_size.y = minf(list_h, max_scroll_h)
 		_orders_card.size.y = 0.0
+
+	_end_turn_summary.text = Loc.t("end_turn_summary", [
+		orders.size(), game.get_gold(PLAYER),
+	])
 
 	_update_orders_visibility()
 	_position_orders_card()

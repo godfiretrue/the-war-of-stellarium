@@ -644,7 +644,7 @@ size_flags_horizontal = 3
 text = "Emboscada [A]"
 clip_text = true
 
-[node name="EndTurn" type="Button" parent="Root"]
+[node name="EndTurnBox" type="VBoxContainer" parent="Root"]
 layout_mode = 0
 anchor_left = 1.0
 anchor_top = 1.0
@@ -656,7 +656,24 @@ offset_right = -16.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
-text = "⏳ Turno"
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="EndTurnSummary" type="Label" parent="Root/EndTurnBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.78, 1)
+theme_override_font_sizes/font_size = 10
+text = "0 ordens · 0 ouro por gastar"
+horizontal_alignment = 1
+
+[node name="EndTurn" type="Button" parent="Root/EndTurnBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Turno"
 clip_text = true
 
 [node name="MarchPanel" type="PanelContainer" parent="Root"]
