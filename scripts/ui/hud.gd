@@ -63,16 +63,20 @@ var _pulse_hot := false
 @onready var _bottom_panel: PanelContainer = $Root/BottomPanel
 @onready var _accent_bar: ColorRect = $Root/BottomPanel/PanelRow/AccentBar
 @onready var _name: Label = $Root/BottomPanel/PanelRow/InfoBox/ProvinceName
+@onready var _province_chips: HFlowContainer = $Root/BottomPanel/PanelRow/InfoBox/ProvinceChips
 @onready var _meta: Label = $Root/BottomPanel/PanelRow/InfoBox/ProvinceMeta
-@onready var _troops: Label = $Root/BottomPanel/PanelRow/InfoBox/StatsRow/Troops
-@onready var _attack: Label = $Root/BottomPanel/PanelRow/InfoBox/StatsRow/Attack
-@onready var _defense: Label = $Root/BottomPanel/PanelRow/InfoBox/StatsRow/Defense
-@onready var _income: Label = $Root/BottomPanel/PanelRow/InfoBox/StatsRow/Income
-@onready var _garrison_title: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonTitle
+@onready var _garrison_title: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/GarrisonTitle
+@onready var _attack_box: HBoxContainer = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox
+@onready var _attack_icon: UiIcon = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox/AttackIcon
+@onready var _attack_value: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox/AttackValue
+@onready var _defense_box: HBoxContainer = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox
+@onready var _defense_icon: UiIcon = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox/DefenseIcon
+@onready var _defense_value: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox/DefenseValue
 @onready var _garrison_list: HBoxContainer = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonList
+@onready var _recruit_title: Label = $Root/BottomPanel/PanelRow/ActionsBox/RecruitHeader/RecruitTitle
 @onready var _recruit_a: Button = $Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitA
 @onready var _recruit_b: Button = $Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitB
-@onready var _recruit_page: Button = $Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitPage
+@onready var _recruit_page: Button = $Root/BottomPanel/PanelRow/ActionsBox/RecruitHeader/RecruitPage
 @onready var _march: Button = $Root/BottomPanel/PanelRow/ActionsBox/ActionRow/March
 @onready var _ambush: Button = $Root/BottomPanel/PanelRow/ActionsBox/ActionRow/Ambush
 @onready var _end_turn: Button = $Root/EndTurn
@@ -224,8 +228,18 @@ func _style() -> void:
 
 	UiStyle.apply_hud_button(_recruit_a)
 	UiStyle.apply_hud_button(_recruit_b)
+	# Cost + unit name have to share one short line, so these two buttons use
+	# the small font instead of the default HUD button size.
+	_recruit_a.add_theme_font_size_override("font_size", 10)
+	_recruit_b.add_theme_font_size_override("font_size", 10)
+	UiStyle.apply_tab_button(_recruit_page)
+	_recruit_page.add_theme_font_size_override("font_size", UiStyle.FONT_SMALL)
 	UiStyle.apply_hud_button(_march)
 	UiStyle.apply_hud_button(_ambush)
+	_attack_icon.kind = UiIcon.Kind.SWORD
+	_attack_icon.tint = UiStyle.ACCENT
+	_defense_icon.kind = UiIcon.Kind.SHIELD
+	_defense_icon.tint = UiStyle.GOLD
 	UiStyle.apply_primary_button(_end_turn)
 	UiStyle.apply_ghost_button(_menu_button)
 	UiStyle.apply_ghost_button(_orders_collapse)
@@ -361,12 +375,13 @@ func _refresh_economy() -> void:
 ## Button labels and tooltips that do not depend on the selection.
 func _refresh_static_text() -> void:
 	_faction_name.text = Loc.faction_name(PLAYER)
-	_march.text = Loc.t("march")
-	_ambush.text = Loc.t("ambush")
+	_march.text = Loc.t("march_btn")
+	_ambush.text = Loc.t("ambush_btn")
 	_end_turn.text = Loc.t("end_turn")
 
 	_orders_title.text = Loc.t("orders_title")
 	_garrison_title.text = Loc.t("garrison_title")
+	_recruit_title.text = Loc.t("recruit_header")
 	_march_label.text = Loc.t("march_troops")
 	_orders_tab.tooltip_text = Loc.t("tip_orders_toggle")
 	_orders_collapse.tooltip_text = Loc.t("tip_orders_collapse")
@@ -389,11 +404,13 @@ func _style_turn_badge() -> void:
 
 
 func _refresh_selection() -> void:
+	_clear_province_chips()
 	var province := _selected_province()
 	if province == null:
 		_accent_bar.color = UiStyle.NEUTRAL
 		_name.text = Loc.t("select_province")
 		_name.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
+		_meta.visible = false
 		_meta.text = ""
 		_meta.tooltip_text = ""
 		_clear_stats()
@@ -422,23 +439,14 @@ func _refresh_selection() -> void:
 		_name.text = province.display_name if explored else Loc.t("fog_unexplored")
 		_name.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
 		_meta.text = Loc.t("fog_hidden") if explored else ""
+		_meta.visible = explored
 		_meta.tooltip_text = ""
 		_clear_stats()
 		_refresh_garrison(null)
 		return
 
-	_meta.text = "%s · %s · %s · %s" % [
-		role,
-		Loc.territory_type(province.territory_type),
-		Loc.faction_name(province.owner_faction),
-		Loc.terrain_name(province.terrain),
-	]
-	if province.unrest_turns > 0:
-		_meta.text += " · " + Loc.t("unrest", [province.unrest_turns])
-	if province.ambush:
-		_meta.text += " · " + Loc.t("ambush_active")
-	if province.is_impassable:
-		_meta.text += " · " + Loc.t("peak_impassable")
+	_meta.visible = false
+	_meta.text = ""
 
 	# Terrain and fortress are the two inputs of the economy and the defence
 	# multiplier, so the dock explains both without adding another text row.
@@ -452,42 +460,77 @@ func _refresh_selection() -> void:
 		terrain_tip += "\n" + Loc.t("fortress_upkeep", [Balance.FORTRESS_UPKEEP_GOLD])
 	if province.is_wildland():
 		terrain_tip += "\n" + Loc.t("tip_wildland")
-	_meta.tooltip_text = terrain_tip
+
+	_add_province_chip(role, UiStyle.GOLD if province.is_capital else UiStyle.NEUTRAL)
+	_add_province_chip(Loc.territory_type(province.territory_type), UiStyle.NEUTRAL)
+	_add_province_chip(Loc.faction_name(province.owner_faction), faction_color)
+	_add_province_chip(Loc.terrain_name(province.terrain), UiStyle.ACCENT, terrain_tip)
+
+	if not province.is_wildland():
+		var gold_inc := int(base_income["gold"])
+		if gold_inc > 0:
+			_add_province_chip(Loc.t("chip_income_gold", [gold_inc]), UiStyle.GOLD, terrain_tip)
+		if not province.resource_type.is_empty():
+			_add_province_chip(
+				Loc.t("income", [province.resource_per_turn, Loc.resource_name(province.resource_type)]),
+				Color(0.79, 0.65, 0.91),
+				terrain_tip
+			)
+	if province.unrest_turns > 0:
+		_add_province_chip(Loc.t("unrest", [province.unrest_turns]), UiStyle.DANGER)
+	if province.ambush:
+		_add_province_chip(Loc.t("ambush_active"), UiStyle.DANGER)
+	if province.is_impassable:
+		_add_province_chip(Loc.t("peak_impassable"), UiStyle.TEXT_DIM)
 
 	var troops := province.total_troops()
 	var militia := province.home_guard if Balance.HOME_GUARD_ENABLED else 0
-	_troops.text = Loc.t("troops", [troops]) if troops > 0 else Loc.t("troops_none")
-	if militia > 0:
-		_troops.text += " · " + Loc.t("militia", [militia])
-	_troops.add_theme_color_override(
-		"font_color", UiStyle.TEXT if (troops > 0 or militia > 0) else UiStyle.TEXT_DIM
-	)
 
 	# defense_power() already applies the terrain multiplier. Wildlands never
 	# defend, so their stats stay blank even while an army is marching through.
 	if not province.is_wildland() and (troops > 0 or militia > 0):
-		_attack.text = "%s %.0f" % [Loc.t("stat_attack"), province.attack_power()]
-		_defense.text = "%s %.0f" % [Loc.t("stat_defense"), province.defense_power()]
+		_attack_box.visible = true
+		_defense_box.visible = true
+		_attack_value.text = "%.0f" % province.attack_power()
+		_defense_value.text = "%.0f" % province.defense_power()
+		_attack_box.tooltip_text = Loc.t("tip_stat_attack")
+		_defense_box.tooltip_text = Loc.t("tip_stat_defense")
 	else:
-		_attack.text = ""
-		_defense.text = ""
-
-	_income.text = ""
-	if not province.is_wildland() and not province.resource_type.is_empty():
-		_income.text = Loc.t("income", [
-			province.resource_per_turn, Loc.resource_name(province.resource_type)
-		])
+		_attack_box.visible = false
+		_defense_box.visible = false
 
 	_refresh_garrison(province)
 
 
-## Garrison as small unit cards (icon tile + count) instead of one text line.
+func _clear_province_chips() -> void:
+	for child in _province_chips.get_children():
+		_province_chips.remove_child(child)
+		child.queue_free()
+
+
+func _add_province_chip(text: String, accent: Color, tooltip: String = "") -> void:
+	var chip := PanelContainer.new()
+	chip.mouse_filter = Control.MOUSE_FILTER_PASS if not tooltip.is_empty() else Control.MOUSE_FILTER_IGNORE
+	chip.tooltip_text = tooltip
+	chip.add_theme_stylebox_override("panel", UiStyle.info_chip_box(accent))
+
+	var label := Label.new()
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", UiStyle.FONT_SMALL)
+	label.add_theme_color_override("font_color", UiStyle.TEXT)
+	chip.add_child(label)
+	_province_chips.add_child(chip)
+
+
+## Garrison as small unit cards (icon + count + unit name) instead of one text line.
 func _refresh_garrison(province: ProvinceData) -> void:
 	for child in _garrison_list.get_children():
 		_garrison_list.remove_child(child)
 		child.queue_free()
 
 	if province == null:
+		_garrison_title.text = Loc.t("garrison_title")
 		_add_garrison_empty()
 		return
 
@@ -504,20 +547,21 @@ func _refresh_garrison(province: ProvinceData) -> void:
 		# The unit's own colour matters in a wildland shared by both armies.
 		var color_faction := unit.faction if unit != null else province.owner_faction
 		var unit_color := UiStyle.faction_color(color_faction).lerp(UiStyle.GOLD, 0.15)
-		var tooltip := "%s × %d" % [Loc.unit_name(unit_id), count]
+		var unit_label := Loc.unit_name(unit_id)
+		var tooltip := "%s × %d" % [unit_label, count]
 		if unit != null:
 			tooltip = "%s\n%s %d · %s %d" % [
-				Loc.t("garrison_unit_line", [Loc.unit_name(unit_id), count]),
+				Loc.t("garrison_unit_line", [unit_label, count]),
 				Loc.t("stat_attack"), int(unit.attack),
 				Loc.t("stat_defense"), int(unit.defense),
 			]
 		_garrison_list.add_child(_unit_card(
-			unit_color, count, tooltip, _unit_icon_kind(unit_id)
+			unit_color, unit_label, count, tooltip, _unit_icon_kind(unit_id)
 		))
 
 	if province.home_guard > 0 and Balance.HOME_GUARD_ENABLED:
 		_garrison_list.add_child(_unit_card(
-			UiStyle.GOLD, province.home_guard,
+			UiStyle.GOLD, Loc.t("militia_label"), province.home_guard,
 			Loc.t("garrison_militia", [province.home_guard]), UiIcon.Kind.SHIELD
 		))
 
@@ -534,33 +578,51 @@ func _add_garrison_empty() -> void:
 	_garrison_list.add_child(label)
 
 
-func _unit_card(color: Color, count: int, tooltip: String, kind: int = UiIcon.Kind.SHIELD) -> PanelContainer:
+func _unit_card(
+	color: Color, unit_label: String, count: int, tooltip: String, kind: int = UiIcon.Kind.SHIELD
+) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(52, 46)
+	card.custom_minimum_size = Vector2(72, 48)
 	card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.tooltip_text = tooltip
 	card.add_theme_stylebox_override("panel", UiStyle.unit_card_box(PLAYER))
 
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 6)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	card.add_child(row)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 2)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(box)
+
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation", 5)
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(top)
 
 	var icon := UiIcon.new()
-	icon.custom_minimum_size = Vector2(14, 14)
+	icon.custom_minimum_size = Vector2(13, 13)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.kind = kind
 	icon.tint = color
-	row.add_child(icon)
+	top.add_child(icon)
 
 	var label := Label.new()
 	label.text = str(count)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", UiStyle.FONT_BODY)
 	label.add_theme_color_override("font_color", UiStyle.TEXT)
-	row.add_child(label)
+	top.add_child(label)
+
+	var name_label := Label.new()
+	name_label.text = unit_label
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.add_theme_font_size_override("font_size", 10)
+	name_label.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
+	box.add_child(name_label)
 	return card
 
 
@@ -572,10 +634,10 @@ func _unit_icon_kind(unit_id: String) -> int:
 
 
 func _clear_stats() -> void:
-	_troops.text = ""
-	_attack.text = ""
-	_defense.text = ""
-	_income.text = ""
+	_attack_box.visible = false
+	_defense_box.visible = false
+	_attack_value.text = ""
+	_defense_value.text = ""
 
 
 func _refresh_buttons() -> void:
@@ -636,6 +698,14 @@ func _refresh_buttons() -> void:
 		var costs := game.recruit_costs(PLAYER, unit_id)
 		var gold_cost := int(costs["gold"])
 		var manpower_cost := int(costs["manpower"])
+		# Keep the cost on the button itself, not only in its tooltip.
+		var recruit_text: String
+		if manpower_cost > 0:
+			recruit_text = Loc.t("recruit_btn_mp", [
+				Loc.unit_name(unit_id), gold_cost, manpower_cost
+			])
+		else:
+			recruit_text = Loc.t("recruit_btn", [Loc.unit_name(unit_id), gold_cost])
 
 		button.tooltip_text = Loc.t("recruit_tooltip", [
 			Loc.unit_name(unit_id), int(unit.attack), int(unit.defense), int(unit.upkeep),
@@ -647,39 +717,39 @@ func _refresh_buttons() -> void:
 			]
 
 		if province == null:
-			button.text = "+ %s" % Loc.unit_name(unit_id)
+			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("reason_no_selection"),
 			]
 		elif not owned:
-			button.text = "+ %s" % Loc.unit_name(unit_id)
+			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("reason_not_owned"),
 			]
 		elif not player_planning:
-			button.text = "+ %s" % Loc.unit_name(unit_id)
+			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("reason_not_planning"),
 			]
 		elif not is_city_province:
 			# Corridors cannot recruit; show the unit but explain why it is off.
-			button.text = "+ %s" % Loc.unit_name(unit_id)
+			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("recruit_city_only"),
 			]
 		elif in_unrest:
 			# A province just taken cannot raise troops until it settles.
-			button.text = "+ %s" % Loc.unit_name(unit_id)
+			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("recruit_unrest", [province.unrest_turns]),
 			]
 		else:
-			button.text = Loc.t("recruit_short", [Loc.unit_name(unit_id)])
+			button.text = recruit_text
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("recruit_cost", [gold_cost, manpower_cost]),
 			]

@@ -20,7 +20,7 @@ const DANGER := Color(0.86, 0.42, 0.40)
 
 const TEXT := Color(0.86, 0.88, 0.95)
 const TEXT_DIM := Color(0.58, 0.61, 0.71)
-const TEXT_DISABLED := Color(0.42, 0.44, 0.52)
+const TEXT_DISABLED := Color(0.34, 0.36, 0.44)
 
 const HUMAN := Color(0.35, 0.60, 1.0)
 const ELVES := Color(0.30, 0.90, 0.50)
@@ -126,7 +126,7 @@ static func apply_hud_button(button: Button) -> void:
 	var hover := box(Color(0.16, 0.18, 0.33, 0.95), ACCENT, 3, 12.0, 6.0)
 	var focus := box(Color(0.16, 0.18, 0.33, 0.95), GOLD, 3, 12.0, 6.0)
 	var pressed := box(Color(0.22, 0.25, 0.48, 0.95), Color.WHITE, 3, 12.0, 6.0)
-	var disabled := box(Color(0.06, 0.07, 0.11, 0.55), Color(0.18, 0.19, 0.26, 0.7), 3, 12.0, 6.0)
+	var disabled := box(Color(0.035, 0.04, 0.07, 0.40), Color(0.14, 0.15, 0.22, 0.40), 1, 12.0, 6.0)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("focus", focus)
@@ -254,4 +254,15 @@ static func unit_card_box(faction: int) -> StyleBoxFlat:
 	box.set_content_margin_all(5.0)
 	box.content_margin_left = 7.0
 	box.content_margin_right = 7.0
+	return box
+
+
+## Compact labelled chip for province metadata in the bottom dock.
+static func info_chip_box(accent: Color) -> StyleBoxFlat:
+	var box := flat(Color(0.07, 0.08, 0.13, 0.88), Color(accent, 0.42), 3)
+	box.set_border_width_all(1)
+	box.content_margin_left = 6.0
+	box.content_margin_right = 6.0
+	box.content_margin_top = 2.0
+	box.content_margin_bottom = 2.0
 	return box
