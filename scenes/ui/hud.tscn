@@ -578,8 +578,16 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_uicon")
 
+[node name="AttackLabel" type="Label" parent="Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.61, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Atq"
+
 [node name="AttackValue" type="Label" parent="Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.95, 1)
 theme_override_font_sizes/font_size = 13
 text = ""
@@ -596,8 +604,16 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_uicon")
 
+[node name="DefenseLabel" type="Label" parent="Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.61, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Def"
+
 [node name="DefenseValue" type="Label" parent="Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.95, 1)
 theme_override_font_sizes/font_size = 13
 text = ""

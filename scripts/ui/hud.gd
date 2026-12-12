@@ -74,9 +74,11 @@ var _pulse_hot := false
 @onready var _garrison_title: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/GarrisonTitle
 @onready var _attack_box: HBoxContainer = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox
 @onready var _attack_icon: UiIcon = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox/AttackIcon
+@onready var _attack_label: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox/AttackLabel
 @onready var _attack_value: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/AttackBox/AttackValue
 @onready var _defense_box: HBoxContainer = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox
 @onready var _defense_icon: UiIcon = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox/DefenseIcon
+@onready var _defense_label: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox/DefenseLabel
 @onready var _defense_value: Label = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonHeader/DefenseBox/DefenseValue
 @onready var _garrison_list: HBoxContainer = $Root/BottomPanel/PanelRow/GarrisonBox/GarrisonList
 @onready var _recruit_title: Label = $Root/BottomPanel/PanelRow/ActionsBox/RecruitHeader/RecruitTitle
@@ -424,6 +426,8 @@ func _refresh_static_text() -> void:
 
 	_orders_title.text = Loc.t("orders_title")
 	_garrison_title.text = Loc.t("garrison_title")
+	_attack_label.text = Loc.t("stat_attack")
+	_defense_label.text = Loc.t("stat_defense")
 	_recruit_title.text = Loc.t("recruit_header")
 	_march_label.text = Loc.t("march_troops")
 	_orders_tab.tooltip_text = Loc.t("tip_orders_toggle")
