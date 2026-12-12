@@ -153,6 +153,23 @@ func _run() -> void:
 		_fail("cancelling march did not clear the preview")
 		return
 
+	for index in 2:
+		var short_name: Label = hud._recruit_names[index]
+		if short_name.text.is_empty() or short_name.text.length() > 8:
+			_fail("recruit short name is missing or too long: %s" % short_name.text)
+			return
+		var gold_icon: UiIcon = hud._recruit_gold_icons[index]
+		if gold_icon == null or gold_icon.kind != UiIcon.Kind.COIN:
+			_fail("recruit gold icon is missing")
+			return
+		if hud._recruit_gold_costs[index].text.is_empty():
+			_fail("recruit gold cost is missing")
+			return
+		var mp_icon: UiIcon = hud._recruit_mp_icons[index]
+		if mp_icon == null or mp_icon.kind != UiIcon.Kind.MANPOWER:
+			_fail("recruit manpower icon is missing")
+			return
+
 	print("[preview] OK: forecast shown, refreshed and cleared")
 	quit(0)
 

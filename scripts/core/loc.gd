@@ -68,6 +68,18 @@ const STRINGS := {
 		"unit_elf_thorn_lancers": "Lanceiros Espinhosos",
 		"unit_elf_iron_guard": "Guarda de Ferro",
 		"unit_elf_howitzer": "Obus Móvel",
+		"unit_short_human_swordsmen": "Espada",
+		"unit_short_human_crossbowmen": "Best.",
+		"unit_short_elf_boar": "Javali",
+		"unit_short_elf_riflemen": "Fuzil",
+		"unit_short_human_knights": "Cavalo",
+		"unit_short_human_pikemen": "Pique",
+		"unit_short_human_ironclad": "Blind.",
+		"unit_short_human_catapult": "Catap.",
+		"unit_short_elf_grove_wardens": "Bosque",
+		"unit_short_elf_thorn_lancers": "Lanças",
+		"unit_short_elf_iron_guard": "Guarda",
+		"unit_short_elf_howitzer": "Obus",
 
 		# --- HUD: selection ---------------------------------------------
 		"select_province": "Selecione uma província no mapa",
@@ -98,6 +110,8 @@ const STRINGS := {
 		"recruit_page": "%d/%d",
 		"tip_recruit_page": "Clica para ver outro par de unidades.",
 		"recruit_cost": "Custo: %d ouro · %d mão-de-obra",
+		"tip_recruit_cost_gold": "%d ouro",
+		"tip_recruit_cost_both": "%d ouro, %d tropas",
 		"recruit_city_only": "Só em cidades e castelos",
 		"recruit_unrest": "Província em revolta (%d turnos)",
 		"unrest": "Revolta %d",
@@ -303,6 +317,18 @@ const STRINGS := {
 		"unit_elf_thorn_lancers": "Thorn Lancers",
 		"unit_elf_iron_guard": "Iron Guard",
 		"unit_elf_howitzer": "Mobile Howitzer",
+		"unit_short_human_swordsmen": "Sword",
+		"unit_short_human_crossbowmen": "Cross",
+		"unit_short_elf_boar": "Boar",
+		"unit_short_elf_riflemen": "Rifle",
+		"unit_short_human_knights": "Knight",
+		"unit_short_human_pikemen": "Pike",
+		"unit_short_human_ironclad": "Iron",
+		"unit_short_human_catapult": "Catap.",
+		"unit_short_elf_grove_wardens": "Grove",
+		"unit_short_elf_thorn_lancers": "Lance",
+		"unit_short_elf_iron_guard": "Guard",
+		"unit_short_elf_howitzer": "Howitz.",
 
 		# --- HUD: selection ---------------------------------------------
 		"select_province": "Select a province on the map",
@@ -333,6 +359,8 @@ const STRINGS := {
 		"recruit_btn": "+ %s · %dg",
 		"recruit_btn_mp": "+ %s · %dg/%dm",
 		"recruit_cost": "Cost: %d gold · %d manpower",
+		"tip_recruit_cost_gold": "%d gold",
+		"tip_recruit_cost_both": "%d gold, %d troops",
 		"recruit_city_only": "Cities and castles only",
 		"recruit_unrest": "Province in revolt (%d turns)",
 		"unrest": "Revolt %d",
@@ -561,6 +589,15 @@ static func unit_name(unit_id: String) -> String:
 		return String(table[key])
 	var defs: Dictionary = Balance.UNIT_DEFS.get(unit_id, {})
 	return String(defs.get("display_name", unit_id))
+
+
+## Compact unit label used where a button cannot fit the full unit name.
+static func unit_short_name(unit_id: String) -> String:
+	var key := "unit_short_" + unit_id
+	var table: Dictionary = STRINGS.get(language, STRINGS["pt"])
+	if table.has(key):
+		return String(table[key])
+	return unit_name(unit_id)
 
 
 ## Localised phase label for the turn badge.

@@ -84,6 +84,26 @@ var _pulse_hot := false
 @onready var _recruit_title: Label = $Root/BottomPanel/PanelRow/ActionsBox/RecruitHeader/RecruitTitle
 @onready var _recruit_a: Button = $Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitA
 @onready var _recruit_b: Button = $Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitB
+@onready var _recruit_names: Array[Label] = [
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitA/Content/Name,
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitB/Content/Name,
+]
+@onready var _recruit_gold_icons: Array[UiIcon] = [
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitA/Content/GoldIcon,
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitB/Content/GoldIcon,
+]
+@onready var _recruit_gold_costs: Array[Label] = [
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitA/Content/GoldCost,
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitB/Content/GoldCost,
+]
+@onready var _recruit_mp_icons: Array[UiIcon] = [
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitA/Content/ManpowerIcon,
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitB/Content/ManpowerIcon,
+]
+@onready var _recruit_mp_costs: Array[Label] = [
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitA/Content/ManpowerCost,
+	$Root/BottomPanel/PanelRow/ActionsBox/RecruitRow/RecruitB/Content/ManpowerCost,
+]
 @onready var _recruit_page: Button = $Root/BottomPanel/PanelRow/ActionsBox/RecruitHeader/RecruitPage
 @onready var _march: Button = $Root/BottomPanel/PanelRow/ActionsBox/ActionRow/March
 @onready var _ambush: Button = $Root/BottomPanel/PanelRow/ActionsBox/ActionRow/Ambush
@@ -250,6 +270,17 @@ func _style() -> void:
 	# the small font instead of the default HUD button size.
 	_recruit_a.add_theme_font_size_override("font_size", 10)
 	_recruit_b.add_theme_font_size_override("font_size", 10)
+	for index in _recruit_gold_icons.size():
+		_recruit_gold_icons[index].kind = UiIcon.Kind.COIN
+		_recruit_gold_icons[index].tint = UiStyle.GOLD
+		_recruit_mp_icons[index].kind = UiIcon.Kind.MANPOWER
+		_recruit_mp_icons[index].tint = UiStyle.ACCENT
+	for label in _recruit_names:
+		_style_recruit_label(label)
+	for label in _recruit_gold_costs:
+		_style_recruit_label(label)
+	for label in _recruit_mp_costs:
+		_style_recruit_label(label)
 	UiStyle.apply_tab_button(_recruit_page)
 	_recruit_page.add_theme_font_size_override("font_size", UiStyle.FONT_SMALL)
 	UiStyle.apply_hud_button(_march)
@@ -748,14 +779,9 @@ func _refresh_buttons() -> void:
 		var costs := game.recruit_costs(PLAYER, unit_id)
 		var gold_cost := int(costs["gold"])
 		var manpower_cost := int(costs["manpower"])
-		# Keep the cost on the button itself, not only in its tooltip.
-		var recruit_text: String
-		if manpower_cost > 0:
-			recruit_text = Loc.t("recruit_btn_mp", [
-				Loc.unit_name(unit_id), gold_cost, manpower_cost
-			])
-		else:
-			recruit_text = Loc.t("recruit_btn", [Loc.unit_name(unit_id), gold_cost])
+		# Cost icons and the short Loc name live inside the button; the full
+		# name and cost are spelled out in the tooltip.
+		_set_recruit_button_content(index, unit_id, gold_cost, manpower_cost)
 
 		button.tooltip_text = Loc.t("recruit_tooltip", [
 			Loc.unit_name(unit_id), int(unit.attack), int(unit.defense), int(unit.upkeep),
@@ -767,41 +793,35 @@ func _refresh_buttons() -> void:
 			]
 
 		if province == null:
-			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("reason_no_selection"),
 			]
 		elif not owned:
-			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("reason_not_owned"),
 			]
 		elif not player_planning:
-			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("reason_not_planning"),
 			]
 		elif not is_city_province:
 			# Corridors cannot recruit; show the unit but explain why it is off.
-			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("recruit_city_only"),
 			]
 		elif in_unrest:
 			# A province just taken cannot raise troops until it settles.
-			button.text = recruit_text
 			button.disabled = true
 			button.tooltip_text = "%s\n%s" % [
 				button.tooltip_text, Loc.t("recruit_unrest", [province.unrest_turns]),
 			]
 		else:
-			button.text = recruit_text
 			button.tooltip_text = "%s\n%s" % [
-				button.tooltip_text, Loc.t("recruit_cost", [gold_cost, manpower_cost]),
+				button.tooltip_text, _recruit_cost_tip(gold_cost, manpower_cost),
 			]
 			var affordable := game.can_afford(PLAYER, gold_cost, manpower_cost)
 			button.disabled = not (can_recruit_base and affordable)
@@ -809,6 +829,33 @@ func _refresh_buttons() -> void:
 				button.tooltip_text = "%s\n%s" % [
 					button.tooltip_text, Loc.t("recruit_reason_gold"),
 				]
+
+		# The button text is now drawn by child labels, so dim the whole button
+		# to keep disabled recruits visually distinct.
+		button.modulate = (
+			Color(0.55, 0.55, 0.58, 1.0) if button.disabled else Color.WHITE
+		)
+
+
+func _style_recruit_label(label: Label) -> void:
+	label.add_theme_color_override("font_color", UiStyle.TEXT)
+	label.add_theme_font_size_override("font_size", 10)
+
+
+func _set_recruit_button_content(
+	index: int, unit_id: String, gold_cost: int, manpower_cost: int
+) -> void:
+	_recruit_names[index].text = Loc.unit_short_name(unit_id)
+	_recruit_gold_costs[index].text = str(gold_cost)
+	_recruit_mp_costs[index].text = str(manpower_cost)
+	_recruit_mp_icons[index].visible = manpower_cost > 0
+	_recruit_mp_costs[index].visible = manpower_cost > 0
+
+
+func _recruit_cost_tip(gold_cost: int, manpower_cost: int) -> String:
+	if manpower_cost > 0:
+		return Loc.t("tip_recruit_cost_both", [gold_cost, manpower_cost])
+	return Loc.t("tip_recruit_cost_gold", [gold_cost])
 
 
 func _march_reason(
