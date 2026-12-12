@@ -626,7 +626,7 @@ func _unit_card(
 	color: Color, unit_label: String, count: int, tooltip: String, kind: int = UiIcon.Kind.SHIELD
 ) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(72, 48)
+	card.custom_minimum_size = Vector2(80, 48)
 	card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.tooltip_text = tooltip
@@ -662,9 +662,11 @@ func _unit_card(
 	name_label.text = unit_label
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.clip_text = true
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_label.add_theme_font_size_override("font_size", 10)
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	name_label.add_theme_font_size_override("font_size", 9)
 	name_label.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
 	box.add_child(name_label)
 	return card

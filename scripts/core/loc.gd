@@ -328,6 +328,8 @@ const STRINGS := {
 		"recruit": "+ %s (%d🪙 %d👥)",
 		"recruit_short": "+ %s",
 		"recruit_header": "Recruit",
+		"recruit_page": "%d/%d",
+		"tip_recruit_page": "Click to see the other pair of units.",
 		"recruit_btn": "+ %s · %dg",
 		"recruit_btn_mp": "+ %s · %dg/%dm",
 		"recruit_cost": "Cost: %d gold · %d manpower",
