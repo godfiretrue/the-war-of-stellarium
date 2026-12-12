@@ -42,18 +42,28 @@ func _run() -> void:
 		_fail("campaign HUD is missing")
 		return
 
-	var domination := hud.get_node_or_null(
-		"Root/TopBar/TopMargin/TopRow/Domination") as Label
+	var victory_chip := hud.get_node_or_null(
+		"Root/TopBar/TopMargin/TopRow/VictoryChip") as Control
+	var victory_value := hud.get_node_or_null(
+		"Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryValue") as Label
+	var victory_bar := hud.get_node_or_null(
+		"Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryBar") as ProgressBar
 	var turn_badge := hud.get_node_or_null(
 		"Root/TopBar/TopMargin/TopRow/TurnBadge") as Control
-	if domination == null or turn_badge == null:
-		_fail("domination progress label is missing")
+	if victory_chip == null or victory_value == null or victory_bar == null or turn_badge == null:
+		_fail("victory progress indicator is missing")
 		return
-	if domination.text.is_empty() or not domination.text.contains("/"):
-		_fail("domination progress text is empty")
+	if victory_value.text.is_empty() or not victory_value.text.contains("%"):
+		_fail("victory progress text is empty")
 		return
-	if domination.get_global_rect().end.x > turn_badge.get_global_rect().position.x:
-		_fail("domination label overlaps the turn badge")
+	if victory_bar.value < 0.0 or victory_bar.value > 100.0:
+		_fail("victory progress bar is out of range")
+		return
+	if not victory_chip.tooltip_text.contains("/"):
+		_fail("victory tooltip is missing the streak")
+		return
+	if victory_chip.get_global_rect().end.x > turn_badge.get_global_rect().position.x:
+		_fail("victory chip overlaps the turn badge")
 		return
 
 	# A wildland has no defence, so its forecast is the single "free capture"

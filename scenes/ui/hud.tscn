@@ -112,6 +112,13 @@ theme_override_colors/font_color = Color(0.98039216, 0.83137256, 0.4509804, 1)
 theme_override_font_sizes/font_size = 13
 text = "0"
 
+[node name="GoldIncome" type="Label" parent="Root/TopBar/TopMargin/TopRow/GoldChip/GoldBox"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.45, 0.72, 0.55, 1)
+theme_override_font_sizes/font_size = 11
+text = "+0"
+
 [node name="ManpowerChip" type="PanelContainer" parent="Root/TopBar/TopMargin/TopRow"]
 layout_mode = 2
 size_flags_vertical = 4
@@ -137,6 +144,13 @@ size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.56078434, 0.78039217, 0.9098039, 1)
 theme_override_font_sizes/font_size = 13
 text = "0"
+
+[node name="ManpowerIncome" type="Label" parent="Root/TopBar/TopMargin/TopRow/ManpowerChip/ManpowerBox"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.45, 0.72, 0.55, 1)
+theme_override_font_sizes/font_size = 11
+text = "+0"
 
 [node name="ResourceChip" type="PanelContainer" parent="Root/TopBar/TopMargin/TopRow"]
 layout_mode = 2
@@ -164,32 +178,68 @@ theme_override_colors/font_color = Color(0.7882353, 0.6509804, 0.9098039, 1)
 theme_override_font_sizes/font_size = 13
 text = "0"
 
-[node name="Domination" type="Label" parent="Root/TopBar/TopMargin/TopRow"]
+[node name="ResourceIncome" type="Label" parent="Root/TopBar/TopMargin/TopRow/ResourceChip/ResourceBox"]
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.62, 0.66, 0.78, 1)
+theme_override_colors/font_color = Color(0.45, 0.72, 0.55, 1)
 theme_override_font_sizes/font_size = 11
-text = "Domínio 0% · 0/3"
+text = "+0"
 
-[node name="Difficulty" type="Label" parent="Root/TopBar/TopMargin/TopRow"]
-unique_name_in_owner = true
+[node name="VictoryChip" type="PanelContainer" parent="Root/TopBar/TopMargin/TopRow"]
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 1
+
+[node name="VictoryBox" type="HBoxContainer" parent="Root/TopBar/TopMargin/TopRow/VictoryChip"]
+layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="VictoryTitle" type="Label" parent="Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox"]
+layout_mode = 2
+size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.62, 0.66, 0.78, 1)
 theme_override_font_sizes/font_size = 11
-text = "Dificuldade: Normal"
+text = "Domínio"
+
+[node name="VictoryBar" type="ProgressBar" parent="Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox"]
+custom_minimum_size = Vector2(76, 10)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+show_percentage = false
+value = 0.0
+
+[node name="VictoryValue" type="Label" parent="Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.98, 0.83, 0.45, 1)
+theme_override_font_sizes/font_size = 11
+text = "0%"
 
 [node name="TurnBadge" type="PanelContainer" parent="Root/TopBar/TopMargin/TopRow"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Turn" type="Label" parent="Root/TopBar/TopMargin/TopRow/TurnBadge"]
+[node name="TurnBox" type="HBoxContainer" parent="Root/TopBar/TopMargin/TopRow/TurnBadge"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="PhaseDot" type="ColorRect" parent="Root/TopBar/TopMargin/TopRow/TurnBadge/TurnBox"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.98, 0.83, 0.45, 1)
+
+[node name="Turn" type="Label" parent="Root/TopBar/TopMargin/TopRow/TurnBadge/TurnBox"]
+layout_mode = 2
+size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.98, 0.9, 0.66, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 text = "Turno 1 · Jogador"
 vertical_alignment = 1
 

@@ -257,6 +257,15 @@ static func unit_card_box(faction: int) -> StyleBoxFlat:
 	return box
 
 
+## Small victory meter in the top bar. The fill uses the same gold as the
+## primary action so the bar reads as progress, not as a second resource.
+static func apply_victory_bar(bar: ProgressBar) -> void:
+	var back := flat(Color(0.05, 0.06, 0.10, 0.95), Color(GOLD_TRIM.r, GOLD_TRIM.g, GOLD_TRIM.b, 0.55), 3)
+	var fill := flat(GOLD, Color(1.0, 0.92, 0.65), 3)
+	bar.add_theme_stylebox_override("background", back)
+	bar.add_theme_stylebox_override("fill", fill)
+
+
 ## Compact labelled chip for province metadata in the bottom dock.
 static func info_chip_box(accent: Color) -> StyleBoxFlat:
 	var box := flat(Color(0.07, 0.08, 0.13, 0.88), Color(accent, 0.42), 3)

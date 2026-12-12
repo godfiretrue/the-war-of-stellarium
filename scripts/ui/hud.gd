@@ -48,16 +48,22 @@ var _pulse_hot := false
 @onready var _gold_chip: PanelContainer = $Root/TopBar/TopMargin/TopRow/GoldChip
 @onready var _gold_icon: UiIcon = $Root/TopBar/TopMargin/TopRow/GoldChip/GoldBox/GoldIcon
 @onready var _gold: Label = $Root/TopBar/TopMargin/TopRow/GoldChip/GoldBox/Gold
+@onready var _gold_income: Label = $Root/TopBar/TopMargin/TopRow/GoldChip/GoldBox/GoldIncome
 @onready var _manpower_chip: PanelContainer = $Root/TopBar/TopMargin/TopRow/ManpowerChip
 @onready var _manpower_icon: UiIcon = $Root/TopBar/TopMargin/TopRow/ManpowerChip/ManpowerBox/ManpowerIcon
 @onready var _manpower: Label = $Root/TopBar/TopMargin/TopRow/ManpowerChip/ManpowerBox/Manpower
+@onready var _manpower_income: Label = $Root/TopBar/TopMargin/TopRow/ManpowerChip/ManpowerBox/ManpowerIncome
 @onready var _resource_chip: PanelContainer = $Root/TopBar/TopMargin/TopRow/ResourceChip
 @onready var _resource_icon: UiIcon = $Root/TopBar/TopMargin/TopRow/ResourceChip/ResourceBox/ResourceIcon
 @onready var _resource: Label = $Root/TopBar/TopMargin/TopRow/ResourceChip/ResourceBox/Resource
-@onready var _domination: Label = $Root/TopBar/TopMargin/TopRow/Domination
-@onready var _difficulty: Label = %Difficulty
+@onready var _resource_income: Label = $Root/TopBar/TopMargin/TopRow/ResourceChip/ResourceBox/ResourceIncome
+@onready var _victory_chip: PanelContainer = $Root/TopBar/TopMargin/TopRow/VictoryChip
+@onready var _victory_title: Label = $Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryTitle
+@onready var _victory_bar: ProgressBar = $Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryBar
+@onready var _victory_value: Label = $Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryValue
 @onready var _turn_badge: PanelContainer = $Root/TopBar/TopMargin/TopRow/TurnBadge
-@onready var _turn: Label = $Root/TopBar/TopMargin/TopRow/TurnBadge/Turn
+@onready var _phase_dot: ColorRect = $Root/TopBar/TopMargin/TopRow/TurnBadge/TurnBox/PhaseDot
+@onready var _turn: Label = $Root/TopBar/TopMargin/TopRow/TurnBadge/TurnBox/Turn
 @onready var _menu_button: Button = $Root/TopBar/TopMargin/TopRow/MenuButton
 @onready var _menu_popup: PopupMenu = $Root/TopBar/MenuPopup
 @onready var _bottom_panel: PanelContainer = $Root/BottomPanel
@@ -224,6 +230,10 @@ func _style() -> void:
 	_manpower_icon.tint = accents[1]
 	_resource_icon.kind = UiIcon.Kind.ETHER
 	_resource_icon.tint = accents[2]
+	_victory_chip.add_theme_stylebox_override(
+		"panel", UiStyle.capsule(Color(0.07, 0.08, 0.13, 0.85), Color(UiStyle.GOLD_TRIM.r, UiStyle.GOLD_TRIM.g, UiStyle.GOLD_TRIM.b, 0.40))
+	)
+	UiStyle.apply_victory_bar(_victory_bar)
 	_turn.add_theme_color_override("font_color", UiStyle.GOLD)
 
 	UiStyle.apply_hud_button(_recruit_a)
@@ -346,20 +356,27 @@ func _refresh_economy() -> void:
 
 	var income := game.income_for(PLAYER)
 	var upkeep := game.upkeep_for(PLAYER)
+	var gold_net := int(income.get("gold", 0)) - upkeep
+	var manpower_net := int(income.get("manpower", 0))
 	var resources: Dictionary = income.get("resources", {})
 	var resource_income := int(resources.get(key, 0))
+
+	_gold_income.text = Loc.t("chip_income", [gold_net])
+	_manpower_income.text = Loc.t("chip_income", [manpower_net])
+	_resource_income.text = Loc.t("chip_income", [resource_income])
 
 	var progress := game.domination_progress(PLAYER)
 	var share := int(floor(float(progress["share"]) * 100.0))
 	var streak := int(progress["streak"])
-	_domination.text = Loc.t("domination_progress", [
-		share, streak, int(progress["required"]),
-	])
-	_domination.tooltip_text = Loc.t("tip_domination")
-	_domination.add_theme_color_override(
-		"font_color", UiStyle.GOLD if streak > 0 else UiStyle.TEXT_DIM
-	)
-	_difficulty.text = Loc.t("difficulty_hud", [Loc.difficulty_name(game.difficulty)])
+	_victory_bar.value = clampf(float(share), 0.0, 100.0)
+	_victory_value.text = Loc.t("chip_percent", [share])
+	_victory_chip.tooltip_text = "%s\n%s" % [
+		Loc.t("tip_domination"),
+		Loc.t("domination_progress", [share, streak, int(progress["required"])]),
+	]
+	# Difficulty is context, not a per-turn statistic: it lives in the tooltip
+	# so the top bar can lead with resources, victory and the active phase.
+	_turn_badge.tooltip_text = Loc.t("difficulty_hud", [Loc.difficulty_name(game.difficulty)])
 
 	_gold_chip.tooltip_text = Loc.t("tip_gold", [
 		game.get_gold(PLAYER), int(income.get("gold", 0)), upkeep,
@@ -375,6 +392,7 @@ func _refresh_economy() -> void:
 ## Button labels and tooltips that do not depend on the selection.
 func _refresh_static_text() -> void:
 	_faction_name.text = Loc.faction_name(PLAYER)
+	_victory_title.text = Loc.t("victory_title")
 	_march.text = Loc.t("march_btn")
 	_ambush.text = Loc.t("ambush_btn")
 	_end_turn.text = Loc.t("end_turn")
@@ -398,6 +416,7 @@ func _style_turn_badge() -> void:
 	elif phase >= 3:
 		color = UiStyle.TEXT_DIM
 	_turn.add_theme_color_override("font_color", color)
+	_phase_dot.color = color
 	_turn_badge.add_theme_stylebox_override(
 		"panel", UiStyle.capsule(Color(0.07, 0.08, 0.13, 0.85), Color(color, 0.45))
 	)
