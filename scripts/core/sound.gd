@@ -17,6 +17,10 @@ const CLIPS := {
 	"capture": preload("res://assets/audio/capture.wav"),
 	"victory": preload("res://assets/audio/victory.wav"),
 	"defeat": preload("res://assets/audio/defeat.wav"),
+	"intro_swell": preload("res://assets/audio/intro_swell.wav"),
+	"intro_chime": preload("res://assets/audio/intro_chime.wav"),
+	"intro_tail": preload("res://assets/audio/intro_tail.wav"),
+	"intro_short": preload("res://assets/audio/intro_short.wav"),
 }
 
 var _settings: GameSettings
@@ -82,6 +86,13 @@ func play(name: String) -> void:
 	# All players busy: reuse the first one rather than dropping UI feedback.
 	_players[0].stream = CLIPS[name]
 	_players[0].play()
+
+
+## Stops every pooled cue. Used when the studio intro is skipped so its swell
+## does not keep playing over the main menu.
+func stop() -> void:
+	for player in _players:
+		player.stop()
 
 
 func _on_battle(result: Dictionary) -> void:

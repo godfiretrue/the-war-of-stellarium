@@ -1,8 +1,9 @@
 extends SceneTree
 ## Headless check for the generated SFX and their persisted settings.
 ##
-## Verifies all eight local clips load, the SFX bus follows Settings, the
-## settings panel exposes volume + mute, and changes are written to settings.cfg.
+## Verifies all twelve local clips load (UI/battle plus the four studio-intro
+## cues), the SFX bus follows Settings, the settings panel exposes volume + mute,
+## and changes are written to settings.cfg.
 ## The player's real settings file is backed up and restored byte-for-byte.
 ##
 ##   godot --headless --path . --script res://scripts/tools/sound_check.gd
@@ -11,6 +12,7 @@ const SETTINGS_PATH := "user://settings.cfg"
 const CUES: Array[String] = [
 	"ui_click", "queue_order", "recruit", "end_turn",
 	"battle", "capture", "victory", "defeat",
+	"intro_swell", "intro_chime", "intro_tail", "intro_short",
 ]
 
 var _backup: PackedByteArray
@@ -103,7 +105,7 @@ func _run() -> void:
 		return
 
 	_restore()
-	print("[sound] OK: 8 local clips, SFX bus, panel controls and persisted volume/mute")
+	print("[sound] OK: %d local clips, SFX bus, panel controls and persisted volume/mute" % CUES.size())
 	quit(0)
 
 
