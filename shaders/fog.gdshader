@@ -40,7 +40,7 @@ void fragment() {
 	m += texture(fog_mask, clamp(uv + vec2(texel.x, -texel.y), vec2(0.0), vec2(1.0))).r;
 	m += texture(fog_mask, clamp(uv + vec2(-texel.x, texel.y), vec2(0.0), vec2(1.0))).r;
 	m /= 16.0;
-	float veil = smoothstep(0.16, 0.80, m);
+	float veil = smoothstep(0.08, 0.90, m);
 	if (veil <= 0.002) {
 		COLOR = vec4(0.0);
 	} else {
@@ -49,6 +49,9 @@ void fragment() {
 		float grain = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715))));
 		vec3 col = fog_color.rgb * (0.78 + haze * 0.48);
 		col += vec3(0.02, 0.035, 0.055) * grain * haze;
+		// A short blue-grey shelf where the veil fades in softens the frontier.
+		float edge = veil * (1.0 - veil) * 4.0;
+		col += vec3(0.035, 0.055, 0.085) * edge;
 		COLOR = vec4(col, veil * (0.92 + 0.08 * haze));
 	}
 }
