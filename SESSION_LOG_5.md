@@ -6,7 +6,8 @@
 - End: 2026-12-13 01:18:14 +00:00
 
 Branch: `feature/studio-intro`, created from `main`. Nothing was committed to
-`main`; nothing was pushed or force-pushed.
+`main`, and nothing was force-pushed. After the first pass the branch was pushed
+to `origin/feature/studio-intro` with `git push -u` when requested.
 
 ## What was done
 
@@ -112,3 +113,45 @@ script, frames, log and `AI_CONTEXT.md` updates are in the last commit.
 - Confirm the wordmark spacing fallback (fade plus small upward drift) looks
   right; true per-letter spacing animation was intentionally not attempted.
 - Confirm the 800x450 windowed version keeps the logo centred and undistorted.
+
+## Follow-up: real arm-geometry reveal (2026-12-13 01:38–01:47 +00:00)
+
+The attachments were `warp_studio_arms.json`, `warp_studio_arm_ids.png` and
+`warp_studio_mark_hd.png` beside the original spec. No written instruction
+accompanied them, so the safest reading was taken: replace the generic twisted
+radial reveal with one that follows the actual spiral arms, and log the
+assumption here rather than ask.
+
+- Copied the three supplied files verbatim into `assets/branding/` (no logo
+  redraw). Added `scripts/tools/generate_intro_reveal_mask.gd`, which reads the
+  arm-ID red channel (`id = red / 18`) and each arm's `order`, `r_min` and
+  `r_max`, then writes `warp_studio_reveal_timing.png`: its red channel is the
+  reveal progress at which each pixel appears. Arms are staggered by order and
+  grow outwards with a bright leading edge.
+- `studio_intro_reveal.gdshader` now reads that mask instead of computing a
+  sinusoidal twist; `scripts/ui/studio_intro.gd` uses the HD mark and supplies
+  the mask to the shader. The timeline, skip, reduced path, toggle, audio and
+  hand-over are unchanged. `intro_check` now verifies the arm metadata, the
+  timing mask's stagger and the shader parameter.
+- `AI_CONTEXT.md`, `.operator/specs/studio-intro.md` and the private index were
+  updated. `docs/ui/intro_{0,1,2}.png` were recaptured from a real windowed run.
+
+### Tested (follow-up)
+
+- `intro_check`, `intro_mask` generation, `loader_check`, `loader_continue_check`
+  and `preview_hud_check` passed. `intro_check` output:
+  `[intro] OK: toggle off, arm geometry, skip, input types, reduced path and campaign return`.
+- `intro_capture` ran windowed at 1152x648 and produced three frames; the reveal
+  frame now shows only some arms partially grown along their real curves, and
+  the flare/final frames are unchanged in structure.
+
+### Not tested / notes (follow-up)
+
+- The arm-ID PNG was not produced by this project; the generator assumes the
+  documented `id = red / 18` encoding and the JSON's `order`/radius fields.
+  Regenerate the timing mask if either source file changes.
+- Running Godot's headless editor import deleted a tracked LimboAI temp DLL
+  (`~liblimboai.windows.editor.x86_64.dll`); it was restored with
+  `git checkout --` and is not part of any commit.
+- Listening to the sound and watching the reveal in motion at normal speed are
+  still manual checks, as before.

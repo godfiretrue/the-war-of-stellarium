@@ -12,6 +12,9 @@ extends SceneTree
 const SETTINGS_PATH := "user://settings.cfg"
 const INTRO_SCENE := "res://scenes/ui/studio_intro.tscn"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
+const ARMS_JSON := "res://assets/branding/warp_studio_arms.json"
+const ARM_IDS := "res://assets/branding/warp_studio_arm_ids.png"
+const TIMING_MASK := "res://assets/branding/warp_studio_reveal_timing.png"
 
 var _backup: PackedByteArray
 var _had_backup := false
@@ -43,13 +46,14 @@ func _run() -> void:
 		return
 
 	await _check_toggle_off(settings)
+	await _check_arm_geometry(settings)
 	await _check_skip(settings)
 	await _check_input_types(settings)
 	await _check_reduced(settings)
 	await _check_campaign_return()
 
 	_restore()
-	print("[intro] OK: toggle off, skip, input types, reduced path and campaign return")
+	print("[intro] OK: toggle off, arm geometry, skip, input types, reduced path and campaign return")
 	quit(0)
 
 
@@ -76,6 +80,57 @@ func _check_toggle_off(settings: GameSettings) -> void:
 		return
 	if not settings.show_studio_intro:
 		settings.set_show_studio_intro(true)
+	await process_frame
+
+
+func _check_arm_geometry(settings: GameSettings) -> void:
+	# The reveal must come from the supplied arm data, not a generic circle.
+	settings.set_show_studio_intro(true)
+	settings.set_menu_animations(true)
+	settings.set_quality(settings.QUALITY_HIGH)
+	for path in [ARMS_JSON, ARM_IDS, TIMING_MASK]:
+		if not FileAccess.file_exists(path):
+			_fail("missing arm reveal asset: %s" % path)
+			return
+
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(ARMS_JSON))
+	if not data is Dictionary or not data.has("arms"):
+		_fail("arm metadata is invalid")
+		return
+	var arms: Array = data["arms"]
+	if arms.size() != 13:
+		_fail("expected 13 arms in the metadata")
+		return
+
+	var timing := Image.load_from_file(ProjectSettings.globalize_path(TIMING_MASK))
+	if timing == null:
+		_fail("could not read the reveal timing mask")
+		return
+	var lo := 1.0
+	var hi := 0.0
+	for y in range(0, timing.get_height(), 8):
+		for x in range(0, timing.get_width(), 8):
+			var value := timing.get_pixel(x, y).r
+			lo = minf(lo, value)
+			hi = maxf(hi, value)
+	if hi - lo < 0.5:
+		_fail("reveal timing mask has no staggered arms")
+		return
+
+	var intro: Node = load(INTRO_SCENE).instantiate()
+	get_root().add_child(intro)
+	await process_frame
+	var mark := intro.get_node_or_null("%Mark") as TextureRect
+	if mark == null or mark.material is not ShaderMaterial:
+		_fail("arm geometry: mark shader is missing")
+		intro.queue_free()
+		return
+	var material := mark.material as ShaderMaterial
+	if material.get_shader_parameter("timing_mask") == null:
+		_fail("reveal shader does not use the timing mask")
+		intro.queue_free()
+		return
+	intro.queue_free()
 	await process_frame
 
 

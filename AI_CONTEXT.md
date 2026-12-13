@@ -83,9 +83,11 @@ scripts/core/save_system.gd   JSON save/load, versioning, atomic write
 scripts/map/battle_effect.gd  short map flash and loss numbers at the contested province
 scripts/tools/generate_sfx.py   deterministic stdlib WAV generator (assets/audio/)
 scripts/tools/generate_intro_sfx.py  deterministic intro swell/chime/tail/short WAVs
-scripts/tools/intro_check.gd    headless splash contract: skip, toggle, reduced, campaign return
+scripts/tools/generate_intro_reveal_mask.gd  derives reveal timing from arm IDs + JSON
+scripts/tools/intro_check.gd    headless splash contract: skip, toggle, arms, reduced, campaign return
 scripts/tools/intro_capture.gd  windowed frame capture into docs/ui/intro_*.png
-shaders/studio_intro_reveal.gdshader  twisted radial reveal for the studio mark
+assets/branding/               Warp Studio HD mark, wordmark, arm-ID map, arms JSON, timing mask
+shaders/studio_intro_reveal.gdshader  arm-geometry reveal driven by the timing mask
 shaders/studio_intro_flare.gdshader   additive centre flare for the studio mark
 scripts/ui/studio_intro.gd      splash timeline, input skip and hand-over to the menu
 scripts/ai/bot_controller.gd  BT-driven bot (also used for headless sims)
@@ -535,9 +537,17 @@ worse than one that slightly raises the win rate, so always check that column.
   Intro SFX come from `Sound` on the SFX bus, so volume/mute apply.
 - `Node._input` must be declared `-> void` in Godot 4; returning a bool from it
   is a parse error. Use `_unhandled_input` if an event needs to be consumed.
+- The reveal follows the real spiral geometry, not a twisted circle.
+  `assets/branding/warp_studio_arm_ids.png` encodes arm id as red / 18;
+  `warp_studio_arms.json` gives each arm's order and radial extent.
+  `scripts/tools/generate_intro_reveal_mask.gd` turns those into
+  `warp_studio_reveal_timing.png`, whose red channel is the reveal progress at
+  which each pixel appears. The shader reads that mask; regenerate it whenever
+  the arm map or JSON changes, and never hand-paint the logo.
 - Headless contract check for the splash:
   `godot --headless --path . --script res://scripts/tools/intro_check.gd`.
-  It backs up and restores `user://settings.cfg`.
+  It also verifies the arm metadata and timing mask, and backs up / restores
+  `user://settings.cfg`.
 
 ## Not implemented (post-MVP, do not add now)
 
