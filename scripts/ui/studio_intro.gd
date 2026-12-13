@@ -13,6 +13,7 @@ const FLARE_SHADER := preload("res://shaders/studio_intro_flare.gdshader")
 
 const DESIGN_SIZE := Vector2(1152.0, 648.0)
 const CENTRE_OFFSET := Vector2(0.0, -42.0)
+const WORDMARK_TINT := Color(0.882, 0.843, 1.0)
 
 const BLACK_END := 0.4
 const REVEAL_END := 1.8
@@ -115,7 +116,7 @@ func _process(delta: float) -> void:
 		var remaining := 1.0 - clampf(_skip_elapsed / SKIP_FADE_SECONDS, 0.0, 1.0)
 		_mark.modulate.a = remaining
 		_flare.modulate.a = remaining
-		_wordmark.modulate.a = remaining
+		_wordmark.modulate = Color(WORDMARK_TINT.r, WORDMARK_TINT.g, WORDMARK_TINT.b, remaining)
 		if _skip_elapsed >= SKIP_FADE_SECONDS:
 			_finish()
 		return
@@ -143,7 +144,7 @@ func _apply_full(t: float) -> void:
 	_mark.scale = Vector2.ONE * (1.0 + 0.25 * fade_p * fade_p)
 	_mark.modulate.a = content_alpha
 	_flare.modulate.a = content_alpha
-	_wordmark.modulate.a = wordmark_p * content_alpha
+	_wordmark.modulate = Color(WORDMARK_TINT.r, WORDMARK_TINT.g, WORDMARK_TINT.b, wordmark_p * content_alpha)
 
 	if not _swell_done and t >= BLACK_END:
 		_swell_done = true
@@ -173,7 +174,7 @@ func _apply_reduced(t: float) -> void:
 	_flare_material.set_shader_parameter("intensity", 0.0)
 	_flare.modulate.a = 0.0
 	_mark.modulate.a = alpha
-	_wordmark.modulate.a = alpha
+	_wordmark.modulate = Color(WORDMARK_TINT.r, WORDMARK_TINT.g, WORDMARK_TINT.b, alpha)
 	_wordmark.position.y = _wordmark_base_y
 
 	if not _swell_done:

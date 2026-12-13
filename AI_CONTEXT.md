@@ -84,6 +84,7 @@ scripts/map/battle_effect.gd  short map flash and loss numbers at the contested 
 scripts/tools/generate_sfx.py   deterministic stdlib WAV generator (assets/audio/)
 scripts/tools/generate_intro_sfx.py  deterministic intro swell/chime/tail/short WAVs
 scripts/tools/intro_check.gd    headless splash contract: skip, toggle, reduced, campaign return
+scripts/tools/intro_capture.gd  windowed frame capture into docs/ui/intro_*.png
 shaders/studio_intro_reveal.gdshader  twisted radial reveal for the studio mark
 shaders/studio_intro_flare.gdshader   additive centre flare for the studio mark
 scripts/ui/studio_intro.gd      splash timeline, input skip and hand-over to the menu

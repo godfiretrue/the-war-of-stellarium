@@ -19,7 +19,7 @@ void fragment() {
 	// The offset grows with radius: the boundary curls instead of expanding as
 	// a plain circle and reads as the spiral arms growing outwards.
 	float twist = sin(angle * arms + radius * 9.0) * radius * 0.16;
-	float edge = reveal * 0.72 + twist;
+	float edge = reveal * 0.55 + twist;
 	float mask = 1.0 - smoothstep(edge - 0.02, edge + 0.02, radius);
 
 	float leading = exp(-pow((radius - edge) / 0.03, 2.0));
