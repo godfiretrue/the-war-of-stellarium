@@ -1,30 +1,34 @@
 shader_type canvas_item;
-// Warp Studio mark reveal. COLOR is the white-on-alpha spiral texture; the
-// mask grows from the centre with an edge whose angular offset increases with
-// radius, so the arms appear to unwind along their own curves. A bright rim
-// rides the leading edge; the tint shifts from lavender at the core to violet
-// towards the tips.
+// Warp Studio mark reveal driven by the real spiral geometry. COLOR is the
+// white-on-alpha mark. The timing mask stores, per pixel, the reveal progress
+// at which that pixel should appear: arms are staggered by their order and
+// grow outwards from their inner radius to their tip. The tint runs from
+// lavender at the core to violet at the rim, with a bright leading edge.
 
+uniform sampler2D timing_mask;
 uniform float reveal : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 violet : source_color = vec3(0.667, 0.471, 1.0);
 uniform vec3 lavender : source_color = vec3(0.882, 0.843, 1.0);
-uniform float arms = 3.0;
+
+// From warp_studio_arms.json: centre_uv and image_size / r_scale_px.
+uniform vec2 centre_uv = vec2(0.472275664, 0.5);
+uniform vec2 radius_scale = vec2(1.9138, 1.7926);
 
 void fragment() {
 	vec4 tex = COLOR;
-	vec2 from_centre = UV - vec2(0.5);
+	float threshold = texture(timing_mask, UV).r;
+
+	// The arm appears only once the sweep has passed its own threshold.
+	float shown = smoothstep(threshold - 0.02, threshold + 0.02, reveal);
+
+	// A short bright band just behind the edge reads as the growing tip.
+	float behind = max(0.0, reveal - threshold);
+	float leading = exp(-pow(behind / 0.035, 2.0));
+
+	vec2 from_centre = (UV - centre_uv) * radius_scale;
 	float radius = length(from_centre);
-	float angle = atan(from_centre.y, from_centre.x);
-
-	// The offset grows with radius: the boundary curls instead of expanding as
-	// a plain circle and reads as the spiral arms growing outwards.
-	float twist = sin(angle * arms + radius * 9.0) * radius * 0.16;
-	float edge = reveal * 0.55 + twist;
-	float mask = 1.0 - smoothstep(edge - 0.02, edge + 0.02, radius);
-
-	float leading = exp(-pow((radius - edge) / 0.03, 2.0));
-	vec3 tint = mix(lavender, violet, smoothstep(0.02, 0.42, radius));
+	vec3 tint = mix(lavender, violet, smoothstep(0.08, 0.42, radius));
 	vec3 col = tint + leading * vec3(0.35, 0.28, 0.5);
 
-	COLOR = vec4(col * tex.rgb, tex.a * mask);
+	COLOR = vec4(col * tex.rgb, tex.a * shown);
 }

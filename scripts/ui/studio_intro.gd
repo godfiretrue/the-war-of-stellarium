@@ -6,8 +6,9 @@ extends Control
 ## sync, makes the skip path trivial, and lets the headless check advance it
 ## deterministically. No game state is touched here.
 
-const MARK_TEXTURE := preload("res://assets/branding/warp_studio_mark.png")
+const MARK_TEXTURE := preload("res://assets/branding/warp_studio_mark_hd.png")
 const WORDMARK_TEXTURE := preload("res://assets/branding/warp_studio_text.png")
+const REVEAL_TIMING_MASK := preload("res://assets/branding/warp_studio_reveal_timing.png")
 const REVEAL_SHADER := preload("res://shaders/studio_intro_reveal.gdshader")
 const FLARE_SHADER := preload("res://shaders/studio_intro_flare.gdshader")
 
@@ -99,6 +100,7 @@ func _setup_nodes() -> void:
 
 	_reveal_material = ShaderMaterial.new()
 	_reveal_material.shader = REVEAL_SHADER
+	_reveal_material.set_shader_parameter("timing_mask", REVEAL_TIMING_MASK)
 	_mark.material = _reveal_material
 
 	_flare_material = ShaderMaterial.new()
