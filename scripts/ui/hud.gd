@@ -61,6 +61,7 @@ var _pulse_hot := false
 @onready var _victory_title: Label = $Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryTitle
 @onready var _victory_bar: ProgressBar = $Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryBar
 @onready var _victory_value: Label = $Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryValue
+@onready var _victory_info: Button = $Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryInfo
 @onready var _turn_badge: PanelContainer = $Root/TopBar/TopMargin/TopRow/TurnBadge
 @onready var _phase_dot: ColorRect = $Root/TopBar/TopMargin/TopRow/TurnBadge/TurnBox/PhaseDot
 @onready var _turn: Label = $Root/TopBar/TopMargin/TopRow/TurnBadge/TurnBox/Turn
@@ -214,6 +215,7 @@ func _connect_signals() -> void:
 func _setup_focus_neighbors() -> void:
 	var loop: Array[Control] = [
 		_menu_button,      # top right
+		_victory_info,     # victory tooltip, top bar
 		_hint_close,       # turn-1 hint, hidden once dismissed
 		_battle_dismiss,   # battle card, right edge
 		_end_turn,         # bottom right
@@ -263,6 +265,8 @@ func _style() -> void:
 		"panel", UiStyle.capsule(Color(0.07, 0.08, 0.13, 0.85), Color(UiStyle.GOLD_TRIM.r, UiStyle.GOLD_TRIM.g, UiStyle.GOLD_TRIM.b, 0.40))
 	)
 	UiStyle.apply_victory_bar(_victory_bar)
+	UiStyle.apply_ghost_button(_victory_info)
+	_victory_info.add_theme_font_size_override("font_size", 10)
 	_turn.add_theme_color_override("font_color", UiStyle.GOLD)
 
 	UiStyle.apply_hud_button(_recruit_a)
@@ -461,10 +465,15 @@ func _refresh_economy() -> void:
 	var streak := int(progress["streak"])
 	_victory_bar.value = clampf(float(share), 0.0, 100.0)
 	_victory_value.text = Loc.t("chip_percent", [share])
-	_victory_chip.tooltip_text = "%s\n%s" % [
+	var held_cities := game.map_state.city_count(PLAYER) if game.map_state != null else 0
+	var total_cities := game.map_state.city_count_total() if game.map_state != null else 0
+	var victory_tip := "%s\n%s\n%s" % [
 		Loc.t("tip_domination"),
+		Loc.t("tip_victory_cities", [held_cities, total_cities, share]),
 		Loc.t("domination_progress", [share, streak, int(progress["required"])]),
 	]
+	_victory_chip.tooltip_text = victory_tip
+	_victory_info.tooltip_text = victory_tip
 	# Difficulty is context, not a per-turn statistic: it lives in the tooltip
 	# so the top bar can lead with resources, victory and the active phase.
 	_turn_badge.tooltip_text = Loc.t("difficulty_hud", [Loc.difficulty_name(game.difficulty)])
@@ -484,6 +493,7 @@ func _refresh_economy() -> void:
 func _refresh_static_text() -> void:
 	_faction_name.text = Loc.faction_name(PLAYER)
 	_victory_title.text = Loc.t("victory_title")
+	_victory_info.text = Loc.t("victory_info")
 	_march.text = Loc.t("march_btn")
 	_ambush.text = Loc.t("ambush_btn")
 	_end_turn.text = Loc.t("end_turn")

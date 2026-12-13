@@ -70,6 +70,17 @@ func _run() -> void:
 	if not victory_chip.tooltip_text.contains("/"):
 		_fail("victory tooltip is missing the streak")
 		return
+	var victory_info := hud.get_node_or_null(
+		"Root/TopBar/TopMargin/TopRow/VictoryChip/VictoryBox/VictoryInfo") as Button
+	if victory_info == null or victory_info.focus_mode != Control.FOCUS_ALL:
+		_fail("victory tooltip is not keyboard/gamepad reachable")
+		return
+	if not victory_info.tooltip_text.contains("/"):
+		_fail("victory tooltip is missing the city count")
+		return
+	if not victory_info.tooltip_text.contains("%"):
+		_fail("victory tooltip is missing the percentage")
+		return
 	if victory_chip.get_global_rect().end.x > turn_badge.get_global_rect().position.x:
 		_fail("victory chip overlaps the turn badge")
 		return
