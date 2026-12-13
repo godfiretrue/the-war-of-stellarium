@@ -62,7 +62,10 @@ func _ready() -> void:
 	_reduced = _settings == null or not _settings.menu_animations_enabled()
 	_layout()
 	_setup_nodes()
-	_apply_full(0.0)
+	if _reduced:
+		_apply_reduced(0.0)
+	else:
+		_apply_full(0.0)
 
 
 func _layout() -> void:

@@ -58,7 +58,8 @@ marching the other way — see Balance.
 ## Layout
 
 ```
-scenes/ui/main_menu.tscn      main scene; New Game / Continue / Settings / Quit
+scenes/ui/studio_intro.tscn   launch scene; Warp Studio splash, then main menu
+scenes/ui/main_menu.tscn      menu scene; New Game / Continue / Settings / Quit
 scenes/map/map.tscn           gameplay scene: MapView + Bot + HUD instance
 scenes/map/province.tscn      Node2D per province, built at runtime from ProvinceData
 scenes/ui/hud.tscn            campaign HUD: top bar, order queue, battle report,
@@ -74,13 +75,18 @@ scripts/data/unit_type.gd     unit stats Resource
 scripts/data/unit_catalog.gd  builds UnitType cache from Balance.UNIT_DEFS
 scripts/core/game_state.gd    autoload "Game": stockpiles, income, actions
 scripts/core/turn_manager.gd  autoload "TurnManager": phases + signals
-scripts/core/settings.gd      autoload "Settings": language, fullscreen, quality, SFX volume/mute (user://settings.cfg)
+scripts/core/settings.gd      autoload "Settings": language, fullscreen, quality, studio intro toggle, SFX volume/mute (user://settings.cfg)
 scripts/core/sound.gd         autoload "Sound": generated SFX bus, volume and mute
 scripts/core/loc.gd           every PT/EN string and display-time helpers
 scripts/core/combat_resolver.gd  pure numeric combat
 scripts/core/save_system.gd   JSON save/load, versioning, atomic write
 scripts/map/battle_effect.gd  short map flash and loss numbers at the contested province
 scripts/tools/generate_sfx.py   deterministic stdlib WAV generator (assets/audio/)
+scripts/tools/generate_intro_sfx.py  deterministic intro swell/chime/tail/short WAVs
+scripts/tools/intro_check.gd    headless splash contract: skip, toggle, reduced, campaign return
+shaders/studio_intro_reveal.gdshader  twisted radial reveal for the studio mark
+shaders/studio_intro_flare.gdshader   additive centre flare for the studio mark
+scripts/ui/studio_intro.gd      splash timeline, input skip and hand-over to the menu
 scripts/ai/bot_controller.gd  BT-driven bot (also used for headless sims)
 scripts/ai/tasks/bt_*.gd      tree leaves: recruit, attack, advance
 scripts/ui/hud.gd             player controller: selection, march, recruit,
@@ -518,6 +524,19 @@ worse than one that slightly raises the win rate, so always check that column.
 - LimboAI icons must be imported: if the editor was open when the addon was
   copied in, run a filesystem scan before trusting `Failed loading ... ctex`
   errors.
+- The Warp Studio splash is the launch scene only: `project.godot` points at
+  `studio_intro.tscn`, and the splash hands over with
+  `change_scene_to_file("res://scenes/ui/main_menu.tscn")`. All headless checks
+  load `main_menu.tscn` directly, and the HUD still returns there, so the
+  splash never replays on Continue or campaign return. `Settings.show_studio_intro`
+  (default on, under `[ui]`) skips it entirely; when
+  `menu_animations_enabled()` is false the splash uses a 2 s static fade.
+  Intro SFX come from `Sound` on the SFX bus, so volume/mute apply.
+- `Node._input` must be declared `-> void` in Godot 4; returning a bool from it
+  is a parse error. Use `_unhandled_input` if an event needs to be consumed.
+- Headless contract check for the splash:
+  `godot --headless --path . --script res://scripts/tools/intro_check.gd`.
+  It backs up and restores `user://settings.cfg`.
 
 ## Not implemented (post-MVP, do not add now)
 
