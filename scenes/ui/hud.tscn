@@ -793,15 +793,24 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="EndTurnSummary" type="Label" parent="Root/EndTurnBox"]
+[node name="EndTurnSummary" type="HBoxContainer" parent="Root/EndTurnBox"]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 4
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.62, 0.66, 0.78, 1)
-theme_override_font_sizes/font_size = 10
-text = "0 ordens · 0 ouro por gastar"
-horizontal_alignment = 1
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="EndTurnOrders" type="Label" parent="Root/EndTurnBox/EndTurnSummary"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = "0 ordens ·"
+
+[node name="EndTurnGold" type="Label" parent="Root/EndTurnBox/EndTurnSummary"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = "0o livres"
 
 [node name="EndTurn" type="Button" parent="Root/EndTurnBox"]
 custom_minimum_size = Vector2(0, 44)

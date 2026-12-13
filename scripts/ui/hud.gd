@@ -108,7 +108,8 @@ var _pulse_hot := false
 @onready var _march: Button = $Root/BottomPanel/PanelRow/ActionsBox/ActionRow/March
 @onready var _ambush: Button = $Root/BottomPanel/PanelRow/ActionsBox/ActionRow/Ambush
 @onready var _end_turn: Button = $Root/EndTurnBox/EndTurn
-@onready var _end_turn_summary: Label = $Root/EndTurnBox/EndTurnSummary
+@onready var _end_turn_orders: Label = $Root/EndTurnBox/EndTurnSummary/EndTurnOrders
+@onready var _end_turn_gold: Label = $Root/EndTurnBox/EndTurnSummary/EndTurnGold
 @onready var _orders_tab: Button = $Root/OrdersTab
 @onready var _orders_card: PanelContainer = $Root/OrdersCard
 @onready var _orders_title: Label = $Root/OrdersCard/OrdersBox/OrdersHeader/OrdersTitle
@@ -305,6 +306,9 @@ func _style() -> void:
 	UiStyle.apply_ghost_button(_hint_close)
 	_hint_close.add_theme_font_size_override("font_size", UiStyle.FONT_SMALL)
 	_hint_text.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
+	_end_turn_orders.add_theme_font_size_override("font_size", 12)
+	_end_turn_gold.add_theme_font_size_override("font_size", 12)
+	_end_turn_gold.add_theme_color_override("font_color", UiStyle.TEXT)
 
 	var toast_box := UiStyle.flat(Color(0.030, 0.038, 0.065, 0.97), UiStyle.GOLD_TRIM, 6)
 	toast_box.set_border_width_all(1)
@@ -1446,9 +1450,12 @@ func _refresh_orders() -> void:
 		_orders_scroll.custom_minimum_size.y = minf(list_h, max_scroll_h)
 		_orders_card.size.y = 0.0
 
-	_end_turn_summary.text = Loc.t("end_turn_summary", [
-		orders.size(), game.get_gold(PLAYER),
-	])
+	var order_count := orders.size()
+	_end_turn_orders.text = Loc.t("end_turn_orders", [order_count])
+	_end_turn_orders.add_theme_color_override(
+		"font_color", UiStyle.ACCENT if order_count > 0 else UiStyle.TEXT_DIM
+	)
+	_end_turn_gold.text = Loc.t("end_turn_gold", [game.get_gold(PLAYER)])
 
 	_update_orders_visibility()
 	_position_orders_card()
