@@ -120,6 +120,22 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(150, 38)
 layout_mode = 2
 
+[node name="IntroRow" type="HBoxContainer" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Center/Panel/Column/IntroRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+vertical_alignment = 1
+
+[node name="IntroCheck" type="CheckButton" parent="Center/Panel/Column/IntroRow"]
+layout_mode = 2
+text = ""
+
 [node name="SoundRow" type="HBoxContainer" parent="Center/Panel/Column"]
 layout_mode = 2
 theme_override_constants/separation = 8

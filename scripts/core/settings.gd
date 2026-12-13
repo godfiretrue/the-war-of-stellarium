@@ -18,6 +18,9 @@ const DEFAULT_LANGUAGE := "pt"
 ## Menu ambience starts on. The setting is about CPU/GPU cost and motion
 ## sensitivity, not about the saved graphics preset.
 const DEFAULT_MENU_ANIMATIONS := true
+## The studio splash plays once at launch, before the main menu. Off means the
+## intro scene hands straight over to the menu without playing anything.
+const DEFAULT_SHOW_STUDIO_INTRO := true
 ## Sound effects share one bus; volume is linear 0..1 and mute is separate so
 ## the slider keeps its position when the player toggles sound off.
 const DEFAULT_SFX_VOLUME := 0.8
@@ -44,6 +47,7 @@ const BASE_SIZE := Vector2i(1152, 648)
 var language: String = DEFAULT_LANGUAGE
 var fullscreen := false
 var menu_animations := DEFAULT_MENU_ANIMATIONS
+var show_studio_intro := DEFAULT_SHOW_STUDIO_INTRO
 var sfx_volume := DEFAULT_SFX_VOLUME
 var sfx_muted := DEFAULT_SFX_MUTED
 var first_turn_hint_seen := DEFAULT_FIRST_TURN_HINT_SEEN
@@ -61,6 +65,7 @@ func load_settings() -> void:
 		language = String(config.get_value("ui", "language", language))
 		fullscreen = bool(config.get_value("ui", "fullscreen", fullscreen))
 		menu_animations = bool(config.get_value("ui", "menu_animations", menu_animations))
+		show_studio_intro = bool(config.get_value("ui", "show_studio_intro", show_studio_intro))
 		graphics_quality = int(config.get_value("video", "quality", graphics_quality))
 		sfx_volume = clampf(float(config.get_value("audio", "volume", sfx_volume)), 0.0, 1.0)
 		sfx_muted = bool(config.get_value("audio", "muted", sfx_muted))
@@ -80,6 +85,7 @@ func save_settings() -> void:
 	config.set_value("ui", "language", language)
 	config.set_value("ui", "fullscreen", fullscreen)
 	config.set_value("ui", "menu_animations", menu_animations)
+	config.set_value("ui", "show_studio_intro", show_studio_intro)
 	config.set_value("ui", "first_turn_hint_seen", first_turn_hint_seen)
 	config.set_value("video", "quality", graphics_quality)
 	config.set_value("audio", "volume", sfx_volume)
@@ -113,6 +119,14 @@ func set_menu_animations(value: bool) -> void:
 	if value == menu_animations:
 		return
 	menu_animations = value
+	save_settings()
+	changed.emit()
+
+
+func set_show_studio_intro(value: bool) -> void:
+	if value == show_studio_intro:
+		return
+	show_studio_intro = value
 	save_settings()
 	changed.emit()
 

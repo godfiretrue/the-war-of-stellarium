@@ -18,6 +18,8 @@ signal closed
 @onready var _quality: OptionButton = $Center/Panel/Column/QualityRow/QualityOption
 @onready var _animation_label: Label = $Center/Panel/Column/AnimationRow/Label
 @onready var _animation: OptionButton = $Center/Panel/Column/AnimationRow/AnimationOption
+@onready var _intro_label: Label = $Center/Panel/Column/IntroRow/Label
+@onready var _intro: CheckButton = $Center/Panel/Column/IntroRow/IntroCheck
 @onready var _sound_label: Label = $Center/Panel/Column/SoundRow/Label
 @onready var _volume: HSlider = $Center/Panel/Column/SoundRow/VolumeSlider
 @onready var _mute: CheckButton = $Center/Panel/Column/SoundRow/MuteCheck
@@ -51,6 +53,7 @@ func _ready() -> void:
 	_fullscreen.toggled.connect(_on_fullscreen)
 	_quality.item_selected.connect(_on_quality)
 	_animation.item_selected.connect(_on_animation)
+	_intro.toggled.connect(_on_intro)
 	_volume.value_changed.connect(_on_volume)
 	_mute.toggled.connect(_on_mute)
 	_close.pressed.connect(close)
@@ -103,6 +106,11 @@ func _on_animation(index: int) -> void:
 	_settings.set_menu_animations(_animation.get_item_id(index) == 0)
 
 
+func _on_intro(value: bool) -> void:
+	_sound.play("click")
+	_settings.set_show_studio_intro(value)
+
+
 func _on_volume(value: float) -> void:
 	_settings.set_sfx_volume(value)
 	_sound.play("click")
@@ -119,6 +127,7 @@ func _refresh() -> void:
 	_fullscreen_label.text = Loc.t("fullscreen")
 	_quality_label.text = Loc.t("graphics_quality")
 	_animation_label.text = Loc.t("menu_animations")
+	_intro_label.text = Loc.t("show_studio_intro")
 	_sound_label.text = Loc.t("sound_volume")
 	_mute.text = Loc.t("sound_mute")
 	_note.text = Loc.t("settings_note")
@@ -129,6 +138,7 @@ func _refresh() -> void:
 	_language_pt.set_pressed_no_signal(_settings.language == "pt")
 	_language_en.set_pressed_no_signal(_settings.language == "en")
 	_fullscreen.set_pressed_no_signal(_settings.fullscreen)
+	_intro.set_pressed_no_signal(_settings.show_studio_intro)
 	_volume.set_value_no_signal(_settings.sfx_volume)
 	_mute.set_pressed_no_signal(_settings.sfx_muted)
 
